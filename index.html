@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faizan Shaikh</title>
+  <meta name="description" content="Faizan Shaikh: computer science and AI student at THI Ingolstadt, working on robot learning, humanoid manipulation and interpretability of robot policies.">
+  <link rel="canonical" href="https://faizanns.github.io/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Faizan Shaikh">
+  <meta property="og:title" content="Faizan Shaikh">
+  <meta property="og:description" content="Robot learning, humanoid manipulation, and interpretability of robot policies.">
+  <meta property="og:url" content="https://faizanns.github.io/">
+  <meta property="og:image" content="https://faizanns.github.io/media/rocky.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="656">
+  <meta property="og:image:alt" content="A simulated Unitree G1 humanoid holding a small robot duck.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+
+  <section class="intro">
+    <div>
+      <h1>Faizan Shaikh</h1>
+      <p class="identity">Robot learning, humanoid manipulation, and interpretability of robot policies.</p>
+
+      <p>
+        I study Computer Science and AI at Technische Hochschule Ingolstadt. My bachelor's thesis asks what
+        reinforcement learning changes inside vision-language-action models. At Siemens in Munich I work on
+        pick-and-place for a Unitree G1 humanoid, and on the side I train humanoid policies in simulation.
+      </p>
+
+      <div class="links">
+        <a href="mailto:sheikhfaizan2002@gmail.com">Email</a>
+        <a href="https://github.com/faizanns">GitHub</a>
+        <a href="https://www.linkedin.com/in/faizan-ns/">LinkedIn</a>
+        <a href="/cv.pdf">CV (PDF)</a>
+      </div>
+    </div>
+    <div class="photo-wrap">
+      <img class="photo" src="/images/photo.jpg" width="200" height="200" alt="Photo of Faizan Shaikh">
+    </div>
+  </section>
+
+  <section class="projects">
+    <h2>Projects</h2>
+
+    <div class="project">
+      <div>
+        <div class="pair-labels"><span>SFT</span><span>RL</span></div>
+        <video autoplay loop muted playsinline preload="metadata" width="1032" height="512" poster="/media/vla.jpg"
+               aria-label="The same robot-arm tasks run by the model before RL (left) and after RL (right).">
+          <source src="/media/vla.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div>
+        <h3>What does reinforcement learning change inside a VLA policy?</h3>
+        <p class="muted small">Bachelor thesis &middot; THI Ingolstadt &middot; in progress</p>
+        <p>
+          Reinforcement learning can make a vision-language-action model succeed far more often, but it is not
+          clear what it changes inside the model. I compare NVIDIA's GR00T N1.5 before and after PPO on the
+          LIBERO-Spatial benchmark, using checkpoints released by <a href="https://github.com/RLinf/RLinf">RLinf</a>:
+          first how the two models behave, then where they differ inside, with activation patching and sparse
+          autoencoders.
+        </p>
+      </div>
+    </div>
+
+    <div class="project">
+      <img src="/media/pickplace.jpg" width="640" height="360" loading="lazy"
+           alt="A simulated Unitree G1 hand closing around a small part on a table.">
+      <div>
+        <h3>Humanoid pick-and-place</h3>
+        <p class="muted small">Team project &middot; Siemens, Munich &middot; in progress</p>
+        <p>
+          A Unitree G1 with Dex3-1 hands picks a motor cover from a table and places it into a parts tray, using
+          <a href="https://github.com/NVlabs/FoundationPose">FoundationPose</a> to find the part and
+          <a href="https://github.com/NVlabs/curobo">cuRobo</a> to plan the arm. My parts: checking FoundationPose
+          against AprilTag ground truth (1.7&nbsp;mm median position error on a 54&nbsp;mm part), tracing an error of
+          1&ndash;2&nbsp;cm in the predicted hand position to the head camera's mount, a table coordinate frame from
+          AprilTags, and Isaac Lab studies of grasp depth, placing the part into a tray slot, and picking while
+          the robot balances on its own legs.
+        </p>
+      </div>
+    </div>
+
+    <div class="project">
+      <video autoplay loop muted playsinline preload="metadata" width="1280" height="656" poster="/media/rocky.jpg"
+             aria-label="A simulated Unitree G1 humanoid runs to a small robot duck, grabs it and lifts it.">
+        <source src="/media/rocky.mp4" type="video/mp4">
+      </video>
+      <div>
+        <h3>Rocky vs. the Chicken</h3>
+        <p class="muted small">Personal project &middot; in progress</p>
+        <p>
+          In <em>Rocky II</em>, Rocky trains by chasing a chicken. Here a Unitree G1 humanoid learns to run up to
+          Pollen Robotics' <a href="https://github.com/pollen-robotics/microduck">Microduck</a>, a small walking
+          robot duck, pick it up and hold it, in Isaac Lab. NVIDIA's
+          <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">GEAR-SONIC</a> controller keeps the robot
+          balanced; PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch
+          make it a better boxer?
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Videos: Rocky vs. the Chicken uses the Microduck model by Pollen Robotics (CC BY-NC-SA), Unitree's G1 model
+      and NVIDIA's GEAR-SONIC; the run follows a motion from
+      <a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset">LAFAN1</a> by Ubisoft La Forge (CC BY-NC-ND 4.0). The thesis clip shows GR00T N1.5 (NVIDIA) checkpoints from RLinf on
+      <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>, played at 1.5&times; speed.
+    </p>
+  </footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Original, unconverted media stays out of git (see tools/encode_media.sh)
+content/
+raw/
+*.mov
+*.mkv
+*.avi
+*.gif
+.DS_Store

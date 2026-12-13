@@ -20,14 +20,17 @@ X264=(-c:v libx264 -profile:v high -pix_fmt yuv420p -preset slow -crf 25 -movfla
 # poster OUT.mp4 TIME -> OUT.jpg (a frame of the encoded clip, so it always matches)
 poster() { "$FFMPEG" -v error -y -ss "$2" -i "$1" -frames:v 1 -q:v 3 "${1%.mp4}.jpg"; }
 
-# Rocky vs. the Chicken: run-in catch (model_100), 0-8 s of the recording.
+# Rocky vs. the Chicken: run-in catch (model_100), the first 5.17 s of the recording. It ends with the duck held up;
+# the page rests on that frame, then starts again. The colour tags make browsers show the sky as exactly #468ad6,
+# the colour around the clip in style.css; untagged, Chrome shifts it.
 # The run tracks a motion retargeted from LAFAN1 (CC BY-NC-ND 4.0); credited on the page. The owner's decision
 # to share one short clip of it is recorded in rocky-chicken-rl ADR-006 (addendum 2026-12-05).
 # The recording has a 64 px caption banner at the top with internal run notes: cropped off.
-"$FFMPEG" -v error -y -ss 0 -t 8 \
+"$FFMPEG" -v error -y -ss 0 -t 5.17 \
   -i "$ROCKY/docs/assets/videos/isaac_sonic-lafan1-rl__run-in-catch-lift_1x_model100_catch.mp4" \
-  -vf "crop=1280:656:0:64,fps=30,scale='min(1280,iw)':-2:flags=lanczos" "${X264[@]}" "$OUT/rocky.mp4"
-poster "$OUT/rocky.mp4" 4
+  -vf "crop=1280:656:0:64,fps=30,scale='min(1280,iw)':-2:flags=lanczos" "${X264[@]}" \
+  -bsf:v h264_metadata=colour_primaries=1:transfer_characteristics=13:matrix_coefficients=1 "$OUT/rocky.mp4"
+poster "$OUT/rocky.mp4" 4.9
 
 # Thesis: RLinf eval videos (2x2 grid of 4 envs, start state 0, two episodes per slot of 240 frames).
 # Second half (frame 242 on) = tasks 4-7. SFT left, RL right, 8 px white gap.

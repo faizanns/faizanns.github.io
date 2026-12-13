@@ -1,33 +1,91 @@
 # faizanns.github.io
 
-Personal research portfolio. Plain HTML and one stylesheet (`style.css`); no framework, no build step.
+![A Unitree G1 humanoid between the words Faizan and Shaikh, holding an orange cube with an AprilTag](images/og.jpg)
+
+The portfolio of Faizan Shaikh. One page in plain HTML, CSS and JavaScript modules: no framework, no libraries, no
+build step. What is in this repository is what the browser gets.
+
+## What runs on the page
+
+**The robot that follows your cursor** (`js/hero.js`, `js/g1.js`, `js/robot.js`). A whole-body inverse kinematics solver
+for the Unitree G1. The unknowns are the floating base and all 29 joints, 35 in total. Weighted goals keep the feet
+planted, the centre of mass over them and the hand on the cube; joint limits and a speed limit for the arms apply.
+Four damped least-squares iterations per frame, solved by Cholesky factorisation. If the cube is too far away, the
+robot plans footsteps and walks, with its weight shifting like a linear inverted pendulum. This is kinematics: there are
+no contact forces and no physics engine. "Debug view" shows the joint frames, the centre of mass and the support polygon.
+
+**The renderer** (`js/render.js`, `js/shaders.js`). Written for this page in WebGL2. The robot is a single mesh, drawn
+in one call. Soft shadows widen with distance, occlusion comes from baked values plus spheres that follow the limbs, and
+the AprilTags are real ones: point a detector at your screen.
+
+**The camera mount figure** (`js/cell.js`). What a degree of error in a camera's mount does to a grasp. The geometry is
+the public G1 model, with the head camera where Unitree's URDF puts it. It contains no project data.
+
+**The toy policy** (`js/patch.js`, `js/toy.js`). Two versions of a network with 3,282 weights, after imitation learning
+and after PPO, both running live. The page copies the activation of one layer from one into the other (activation
+patching) and switches off single features of a sparse autoencoder. It shows the method of the thesis. It says nothing
+about the thesis results.
+
+Without JavaScript, without WebGL, or on a computer that is too slow for it, the page shows still images instead. It
+respects "reduce motion", works with keyboard and touch, and sends no request to any other server.
+
+## Files
 
 ```
-index.html               the whole site: intro, links, projects
+index.html               the page
+404.html                 for addresses that do not exist
 style.css                the one stylesheet
-media/                   project clips (.mp4), posters and stills (.jpg)
-images/photo.jpg         profile photo
+js/                      the scenes above; main.js starts them, math.js and tags.js are shared
+robot/g1.bin             the G1 with Dex3-1 hands, 460 KB; written by tools/build_robot.mjs
+fonts/                   Hubot Sans and Mona Sans
+media/, images/          clips, posters and stills
 cv.pdf                   CV (phone number and address removed)
-tools/encode_media.sh    re-creates media/ from the original recordings
+tools/                   scripts that made the generated files; the page does not need them
 HANDOFF.md, CLAUDE.md    current state and working rules, for continuing on another device
 ```
 
-## Preview locally
+## Preview
 
 ```bash
 python3 -m http.server 8000      # then open http://localhost:8000
 ```
 
-## Media rules
+## Rebuilding generated files
 
-- Clips: H.264 MP4, at most 1280 px wide, 30 fps, no audio, `+faststart`. Teasers are 5-10 s and under ~3 MB.
-- Embedded as `<video autoplay loop muted playsinline poster=...>`. No GIFs.
-- No file over 25 MB in the repo; long videos go on YouTube and are embedded.
-- Original recordings stay in the project repositories, never here (`.gitignore` blocks `content/`, `raw/` and raw formats).
+Both scripts give the same bytes every time.
 
-To rebuild the media (needs ffmpeg and Pillow):
+```bash
+node tools/train_toy.mjs         # trains the toy policy, writes js/toy.json; under two minutes, no dependencies
+
+# the robot: needs a copy of github.com/google-deepmind/mujoco_menagerie
+npm install meshoptimizer        # in any folder outside this one
+node path/to/tools/build_robot.mjs path/to/mujoco_menagerie/unitree_g1 path/to/robot/g1.bin
+```
+
+Still images, the share image and the icons come from the live scenes: preview the site, open `/tools/stills.html` in
+Chrome and click the images to save them. Do this after every change to how the robot looks or stands.
+
+The clips (needs ffmpeg and Pillow, and the original recordings):
 
 ```bash
 FFMPEG=ffmpeg ROCKY=~/dev/rocky-chicken-rl THESIS=~/dev/thesis \
   PICKPLACE=~/dev/siemens_work/g1-pickplace tools/encode_media.sh
 ```
+
+## Media rules
+
+- Clips: H.264 MP4, at most 1280 px wide, 30 fps, no audio, `+faststart`. Teasers are 5-10 s and under ~3 MB.
+- Embedded as `<video autoplay loop muted playsinline loading="lazy" poster=...>`. No GIFs.
+- No file over 25 MB in the repo; long videos go on YouTube and are embedded.
+- Original recordings stay in the project repositories, never here (`.gitignore` blocks `content/`, `raw/` and raw
+  formats).
+
+## Credits
+
+- Robot: Unitree G1 from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), BSD-3-Clause
+  ([license](robot/LICENSE.txt)), simplified, with a visor added.
+- Markers: [AprilTag](https://github.com/AprilRobotics/apriltag-imgs) 36h11, BSD-2-Clause
+  ([license](robot/LICENSE-apriltag.txt)).
+- Type: [Hubot Sans](https://github.com/github/hubot-sans) and [Mona Sans](https://github.com/github/mona-sans), OFL
+  ([license](fonts/LICENSE.txt)).
+- The clips are credited in the footer of the page.

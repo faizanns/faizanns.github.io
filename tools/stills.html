@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <!-- Renders the still images and icons of the site from the live scenes.
+       Serve the repository (python3 -m http.server 8000), open /tools/stills.html in Chrome, click an image to save it. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Stills</title>
+    <style>
+      @font-face {
+        font-family: 'Hubot Sans';
+        src: url('../fonts/hubot-sans.woff2');
+        font-weight: 200 900;
+        font-stretch: 75% 125%;
+      }
+      @font-face {
+        font-family: 'Mona Sans';
+        src: url('../fonts/mona-sans.woff2');
+        font-weight: 200 900;
+      }
+      body {
+        margin: 24px;
+        background: #e3e6e8;
+        font: 15px system-ui;
+      }
+      a {
+        display: inline-block;
+        margin: 0 24px 24px 0;
+        color: #0e1113;
+      }
+      img {
+        display: block;
+        max-height: 320px;
+        margin-top: 6px;
+      }
+      .work {
+        position: absolute;
+        left: -9999px;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import { loadModel } from '../js/robot.js';
+      import { Hero } from '../js/hero.js';
+      import { Cell } from '../js/cell.js';
+      import { TAGS } from '../js/tags.js';
+
+      const INK = '#0e1113';
+      const STUDIO = '#e3e6e8';
+      const ORANGE = '#ff4d12';
+      const model = await loadModel('../robot/g1.bin');
+
+      // ---------- helpers ----------
+
+      // A canvas of w x h pixels, laid out `scale` times smaller, as on a high-density screen
+      const board = (w, h, scale = 1) => {
+        const c = document.createElement('canvas');
+        c.className = 'work';
+        c.width = w;
+        c.height = h;
+        c.style.width = `${w / scale}px`;
+        c.style.height = `${h / scale}px`;
+        document.body.append(c);
+        return c;
+      };
+      const copy = c => {
+        const to = board(c.width, c.height);
+        to.getContext('2d').drawImage(c, 0, 0);
+        return to;
+      };
+      const files = (window.files = {});
+      const save = async (name, canvas, type, quality) => {
+        const blob = await new Promise(done => canvas.toBlob(done, type, quality));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.textContent = `${name}, ${canvas.width} x ${canvas.height}, ${(blob.size / 1024).toFixed(0)} KB`;
+        a.append(Object.assign(new Image(), { src: a.href }));
+        document.body.append(a);
+        files[name] = blob;
+      };
+
+      // ---------- opening scene ----------
+      // Same framing as the live canvas, which is as tall as the image and centred on it
+
+      const stage = board(1260, 1400);
+      const hero = new Hero(stage, model);
+      hero.R.ratio = 1400 / 900;
+      hero.draw();
+      await save('hero.webp', copy(stage), 'image/webp', 0.86);
+
+      // ---------- camera mount figure, with its magnifier ----------
+
+      const w = 1440;
+      const h = 1200;
+      const bench = board(w, h, 2);
+      const glass = board(w * 0.355, w * 0.355, 2);
+      const cell = new Cell(bench, glass, model);
+      cell.R.ratio = 2;
+      for (let i = 0; i < 2000 && cell.phase !== 'close'; i++) cell.step(1 / 60);
+      for (let i = 0; i < 24; i++) cell.step(1 / 60);
+      cell.draw();
+      const whole = copy(bench);
+      const g = whole.getContext('2d');
+      const r = glass.width / 2;
+      const y = h * 0.015 + r;
+      g.save();
+      g.beginPath();
+      g.arc(r, y, r, 0, 7);
+      g.clip();
+      g.fillStyle = STUDIO;
+      g.fillRect(0, 0, w, h);
+      g.drawImage(glass, 0, y - r);
+      g.restore();
+      g.beginPath();
+      g.arc(r, y, r - 1.5, 0, 7);
+      g.lineWidth = 3;
+      g.strokeStyle = INK;
+      g.stroke();
+      await save('cell.webp', whole, 'image/webp', 0.86);
+
+      // ---------- share image ----------
+
+      const TITLE = '900 condensed 203px "Hubot Sans"';
+      const TEXT = '600 25px "Mona Sans"';
+      await Promise.all([document.fonts.load(TITLE), document.fonts.load(TEXT)]);
+      const og = board(1200, 630);
+      const o = og.getContext('2d');
+      const light = o.createLinearGradient(0, 0, 0, 630);
+      light.addColorStop(0, '#e9ecee');
+      light.addColorStop(1, '#dde1e4');
+      o.fillStyle = light;
+      o.fillRect(0, 0, 1200, 630);
+
+      o.fillStyle = INK;
+      o.font = TITLE;
+      o.fontStretch = 'condensed';
+      o.letterSpacing = '-6px';
+      o.fillText('Faizan', 34, 312);
+      o.textAlign = 'right';
+      o.fillText('Shaikh', 1166, 312);
+
+      const front = board(1200, 630);
+      const small = new Hero(front, model);
+      small.frame = { fill: 0.84, base: 0.945 };
+      small.cam = small.view();
+      small.draw();
+      o.drawImage(front, 0, 0);
+
+      o.font = TEXT;
+      o.fontStretch = 'normal';
+      o.letterSpacing = '0px';
+      o.fillText('faizanns.github.io', 1160, 581);
+      o.textAlign = 'left';
+      const lines = ['Humanoid manipulation,', 'robot learning, and', 'interpretability of', 'robot policies.'];
+      lines.forEach((line, i) => o.fillText(line, 42, 488 + i * 31));
+      await save('og.jpg', og, 'image/jpeg', 0.9);
+
+      // ---------- icons: one face of the cube ----------
+
+      const icon = async (name, size, edge) => {
+        const c = board(size, size);
+        const i = c.getContext('2d');
+        const unit = (size - 2 * edge) / 12;
+        const at = k => Math.round(edge + (k + 1) * unit);
+        if (edge) {
+          i.fillStyle = STUDIO;
+          i.fillRect(0, 0, size, size);
+        }
+        i.fillStyle = ORANGE;
+        i.beginPath();
+        i.roundRect(edge, edge, size - 2 * edge, size - 2 * edge, unit * 1.6);
+        i.fill();
+        TAGS[0].forEach((row, y) =>
+          [...row].forEach((v, x) => {
+            i.fillStyle = v === '#' ? INK : '#fff';
+            i.fillRect(at(x), at(y), at(x + 1) - at(x), at(y + 1) - at(y));
+          })
+        );
+        await save(name, c, 'image/png');
+      };
+      await icon('favicon-32.png', 32, 0);
+      await icon('apple-touch-icon.png', 180, 18);
+      window.READY = true;
+    </script>
+  </body>
+</html>

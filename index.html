@@ -130,6 +130,23 @@
         </p>
       </div>
     </article>
+
+    <article class="row" id="scanner">
+      <img src="media/scanner.jpg" width="1280" height="720" loading="lazy"
+           alt="Sixteen round biscuits on the blue conveyor belt of a scanner, some whole, some cracked, broken or smeared with filling.">
+      <div>
+        <h3>Image classification on a live scanner</h3>
+        <p class="status">opdi-Tex GmbH, Eresing. Internship, 2025.</p>
+        <p>
+          A system that sorts images from the company’s scanners into classes while the scanner runs. Its web interface
+          covers the whole path: collect and label images, train a model, and run it on live data.
+        </p>
+        <p>
+          My parts: the classification models, with over 99% accuracy on the company’s scanner data; the automated path
+          from dataset to deployment; real-time inference on NVIDIA GPUs; and the web interface in Svelte.
+        </p>
+      </div>
+    </article>
   </section>
 
   <section id="experience">
@@ -164,8 +181,9 @@
         <p class="status">AI and Software Engineer, internship<br>Aug 2025 &ndash; Dec 2025</p>
       </div>
       <p>
-        Image classifiers with over 99% accuracy on the company’s scanner data, optimised for real-time inference on NVIDIA
-        GPUs. I automated the path from dataset to deployment and deployed the system on customers’ embedded Linux devices.
+        Image classification on live scanner data (<a href="#scanner">see the project</a>). I benchmarked approaches for
+        classification, segmentation and anomaly detection, deployed the system on customers’ embedded Linux devices, and
+        tested new features in the field.
       </p>
     </article>
 

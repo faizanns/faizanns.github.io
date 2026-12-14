@@ -18,7 +18,7 @@ Nothing to install: everything the page needs is in the repo.
 - The site is live at https://faizanns.github.io, published from `dev`. Every push to `dev` goes live. There is no `main`.
 - Two views, with a switch at the top of both:
   - **Portfolio** (`index.html`), the default, laid out like a researcher's homepage: photo, short bio, projects (thesis,
-    pick-and-place, Rocky), experience, education, skills.
+    pick-and-place, Rocky, opdi-Tex scanner), experience, education, skills.
   - **3D demo** (`3d.html`), which says that it was built with an AI coding assistant: the same content around a live Unitree G1 and the camera mount figure.
 - The texts exist in both files. Change them together.
 - Sources: the project texts are the owner's own, from the first version of the page. Experience, education and skills
@@ -57,6 +57,8 @@ Nothing to install: everything the page needs is in the repo.
 
 - The standard page is the default and looks like a researcher's homepage. The 3D view stays available by the switch.
 - The toy policy that stood in the thesis section was removed as not relevant.
+- `media/scanner.jpg` is a crop of the owner's own photo, without metadata. The opdi-Tex text stays within the CV plus the
+  general steps of the web interface: no customer names, internal documents or scanner details.
 - Plain HTML, CSS and JavaScript without any library.
 - No Google Scholar link (no papers yet), and no code links (the project repos are private).
 - The supervisor is not named in the bio.

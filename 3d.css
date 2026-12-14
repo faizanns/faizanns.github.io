@@ -157,6 +157,14 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; font-weight: 600; }
 .runs video { width: 100%; border-radius: 6px; }
 
+/* ---------- Scanner ---------- */
+
+.scanner { padding-top: clamp(80px, 10vw, 150px); }
+.scanner h2 { max-width: 10em; }
+.scanner-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: clamp(28px, 4vw, 56px); }
+.scanner img { width: 100%; height: auto; border-radius: 6px; }
+.scanner-row > div { display: grid; gap: 14px; font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; }
+
 /* ---------- Experience ---------- */
 
 .experience { padding-block: clamp(80px, 10vw, 150px); }
@@ -201,6 +209,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
   .rocky-text, .credits { grid-template-columns: 1fr; }
   .rocky h2 { text-align: left; font-size: 19.5vw; }
   .rocky video { aspect-ratio: 5 / 4; object-fit: cover; object-position: 43% 50%; }
+  .scanner-row { grid-template-columns: 1fr; }
   .experience ol > li { grid-template-columns: 1fr; grid-template-rows: none; padding: 22px 0 24px; }
   .when, .role, .experience li > div { grid-column: 1; grid-row: auto; }
   .experience li > div { margin-top: 10px; }
@@ -214,7 +223,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
 }
 
 @media print {
-  .view, .stage, .demo, .cell, .evidence, video, .pair, .runs figcaption, .pause { display: none !important; }
+  .view, .stage, .demo, .cell, .evidence, .scanner img, video, .pair, .runs figcaption, .pause { display: none !important; }
   :root { --edge: 0px; }
   body { background: none; color: #000; font-size: 10pt; }
   .hero { display: block; height: auto; min-height: 0; padding: 0; background: none; }
@@ -227,9 +236,9 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
   .about p { max-width: 125mm; margin: 0; font-size: 13pt; }
   .about img { width: 45mm; margin: 0; }
   .sky, .rocky, .thesis { background: none; color: #000; --muted: #525c64; --line: rgb(0 0 0 / .2); }
-  .about, .pick > .wrap, .rocky-text, .thesis > .wrap, .experience, .foot { padding-block: 0 7mm; }
+  .about, .pick > .wrap, .rocky-text, .thesis > .wrap, .scanner, .experience, .foot { padding-block: 0 7mm; }
   .thesis-text, .experience h2 { margin: 3mm 0; }
-  .rocky-text, .thesis-text, .tools, .status { font-size: 10pt !important; }
+  .rocky-text, .thesis-text, .scanner-row > div, .tools, .status { font-size: 10pt !important; }
   .mail { font-size: 16pt; }
   .also { margin: 2mm 0 5mm; }
 }

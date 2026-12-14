@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <!-- Renders the still images and icons of the site from the live scenes.
+  <!-- Renders the still images of the 3D view from the live scenes, and the share images of both pages.
        Serve the repository (python3 -m http.server 8000), open /tools/stills.html in Chrome, click an image to save it. -->
   <head>
     <meta charset="utf-8" />
@@ -43,11 +43,9 @@
       import { loadModel } from '../js/robot.js';
       import { Hero } from '../js/hero.js';
       import { Cell } from '../js/cell.js';
-      import { TAGS } from '../js/tags.js';
 
       const INK = '#0e1113';
       const STUDIO = '#e3e6e8';
-      const ORANGE = '#ff4d12';
       const model = await loadModel('../robot/g1.bin');
 
       // ---------- helpers ----------
@@ -119,7 +117,7 @@
       g.stroke();
       await save('cell.webp', whole, 'image/webp', 0.86);
 
-      // ---------- share image ----------
+      // ---------- share image of the 3D view ----------
 
       const TITLE = '900 condensed 203px "Hubot Sans"';
       const TEXT = '600 25px "Mona Sans"';
@@ -154,33 +152,34 @@
       o.textAlign = 'left';
       const lines = ['Humanoid manipulation,', 'robot learning, and', 'interpretability of', 'robot policies.'];
       lines.forEach((line, i) => o.fillText(line, 42, 488 + i * 31));
-      await save('og.jpg', og, 'image/jpeg', 0.9);
+      await save('og-3d.jpg', og, 'image/jpeg', 0.9);
 
-      // ---------- icons: one face of the cube ----------
+      // ---------- share image of the standard page ----------
 
-      const icon = async (name, size, edge) => {
-        const c = board(size, size);
-        const i = c.getContext('2d');
-        const unit = (size - 2 * edge) / 12;
-        const at = k => Math.round(edge + (k + 1) * unit);
-        if (edge) {
-          i.fillStyle = STUDIO;
-          i.fillRect(0, 0, size, size);
-        }
-        i.fillStyle = ORANGE;
-        i.beginPath();
-        i.roundRect(edge, edge, size - 2 * edge, size - 2 * edge, unit * 1.6);
-        i.fill();
-        TAGS[0].forEach((row, y) =>
-          [...row].forEach((v, x) => {
-            i.fillStyle = v === '#' ? INK : '#fff';
-            i.fillRect(at(x), at(y), at(x + 1) - at(x), at(y + 1) - at(y));
-          })
-        );
-        await save(name, c, 'image/png');
-      };
-      await icon('favicon-32.png', 32, 0);
-      await icon('apple-touch-icon.png', 180, 18);
+      const photo = new Image();
+      photo.src = '../images/photo.jpg';
+      await Promise.all([photo.decode(), document.fonts.load('680 92px "Mona Sans"'), document.fonts.load(TEXT)]);
+      const card = board(1200, 630);
+      const p = card.getContext('2d');
+      p.fillStyle = '#fff';
+      p.fillRect(0, 0, 1200, 630);
+      p.fillStyle = '#1b1f24';
+      p.font = '680 92px "Mona Sans"';
+      p.letterSpacing = '-2px';
+      p.fillText('Faizan Shaikh', 76, 262);
+      p.letterSpacing = '0px';
+      p.fillStyle = '#5c6570';
+      p.font = '450 36px "Mona Sans"';
+      const about = ['Robot learning, humanoid manipulation,', 'and interpretability of robot policies.'];
+      about.forEach((line, i) => p.fillText(line, 80, 336 + i * 50));
+      p.fillStyle = '#1a4f8b';
+      p.font = '560 30px "Mona Sans"';
+      p.fillText('faizanns.github.io', 80, 480);
+      p.beginPath();
+      p.arc(964, 315, 164, 0, 7);
+      p.clip();
+      p.drawImage(photo, 800, 151, 328, 328);
+      await save('og.jpg', card, 'image/jpeg', 0.92);
       window.READY = true;
     </script>
   </body>

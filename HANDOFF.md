@@ -1,6 +1,6 @@
 # Handoff
 
-State on 2026-12-13, for continuing on another device. Rules are in `CLAUDE.md`, how the page works is in `README.md`.
+State on 2026-12-14, for continuing on another device. Rules are in `CLAUDE.md`, how the page works is in `README.md`.
 This file is public too.
 
 ## Start here
@@ -15,28 +15,22 @@ Nothing to install: everything the page needs is in the repo.
 
 ## Where things stand
 
-- The page was redesigned from scratch and is complete. All work is on `dev`. There is no `main` yet.
-- It is still a single page. In order:
-
-| Section | What it shows | Source of the facts |
-|---|---|---|
-| Opening | a G1 that reaches for the cube the visitor moves | none needed, it is a demonstration |
-| About | three sentences with links to the projects, photo | earlier page, CV |
-| Humanoid pick-and-place (Siemens) | the owner's parts, one number (1.7 mm), the simulation still, the camera mount figure | earlier page |
-| Rocky vs. the Chicken | `media/rocky.mp4` under the simulator's sky, question and setup, no numbers | earlier page |
-| Thesis | `media/vla.mp4` before and after RL, question and method, no numbers; then the toy policy | earlier page |
-| Experience, tools | roles, dates and tools | CV |
-| Contact, credits | | |
-
-- The text of the three projects is the owner's earlier text, split up but not changed in content.
+- The site is live at https://faizanns.github.io, published from `dev`. Every push to `dev` goes live. There is no `main`.
+- Two views, with a switch at the top of both:
+  - **Portfolio** (`index.html`), the default, laid out like a researcher's homepage: photo, short bio, projects (thesis,
+    pick-and-place, Rocky), experience, education, skills.
+  - **3D demo** (`3d.html`), which says that it was built with an AI coding assistant: the same content around a live Unitree G1 and the camera mount figure.
+- The texts exist in both files. Change them together.
+- Sources: the project texts are the owner's own, from the first version of the page. Experience, education and skills
+  come from the CV.
 - `media/rocky.mp4` was cut to its first 5.17 s, so that it ends with the duck held up, and got colour tags so that its
-  sky matches the page. `tools/encode_media.sh` does the same from the original.
+  sky matches the 3D view. `tools/encode_media.sh` does the same from the original.
 
 ## Open items
 
 **For the owner to confirm**
 1. The Experience section is new. It only uses the CV. Read it once and correct what sounds wrong.
-2. The camera mount figure stands next to the Siemens project. It uses the public G1 model and says so, but the owner
+2. In the 3D view, the camera mount figure stands next to the Siemens project. It uses the public G1 model and says so, but the owner
    should be happy with it there.
 3. The pull request linked under Experience is
    [xr_teleoperate #260](https://github.com/unitreerobotics/xr_teleoperate/pull/260), merged on 2026-04-30.
@@ -48,9 +42,8 @@ Nothing to install: everything the page needs is in the repo.
    colleague's, so they were not used.
 
 **Waiting for a decision**
-7. Going live: push `dev`, then on GitHub open Settings > Pages, choose "Deploy from a branch", branch `dev`, folder
-   `/ (root)`. From then on every push to `dev` goes live. `HANDOFF.md` and `CLAUDE.md` are then also served by the
-   site. If `dev` should become a place for drafts, publish from a `main` branch without these two files instead.
+7. `HANDOFF.md` and `CLAUDE.md` are served by the site, because they are on the published branch. To change that, or to
+   use `dev` for drafts, publish from a `main` branch without these two files.
 8. A gallery was considered. The suggestion was to wait until there are about six good photos or clips.
 
 **To check by hand**
@@ -58,12 +51,13 @@ Nothing to install: everything the page needs is in the repo.
 10. A real iPhone, a real Android phone, and an older laptop with a weak graphics chip. Checked so far: Chrome, Firefox
     and Safari's engine on an Apple M4, a phone-sized window with touch in Chrome, and Chrome with emulated graphics.
     When a device cannot keep up, the 3D scenes lower their resolution, and go back to the still image if that is not
-    enough (`play` in `js/main.js`).
+    enough (`play` in `js/3d.js`).
 
 ## Decisions already made
 
-- Plain HTML, CSS and JavaScript without any library. The earlier rules against JavaScript, animation and a second font
-  were dropped by the owner.
+- The standard page is the default and looks like a researcher's homepage. The 3D view stays available by the switch.
+- The toy policy that stood in the thesis section was removed as not relevant.
+- Plain HTML, CSS and JavaScript without any library.
 - No Google Scholar link (no papers yet), and no code links (the project repos are private).
 - The supervisor is not named in the bio.
 - The owner reports that the team leads approved using the pick-and-place repo work on this page.

@@ -1,20 +1,19 @@
-// Page glue: loads the robot, runs each scene only while it is on screen, and keeps every video pausable.
+// Page glue of the 3D view: loads the robot and runs each scene only while it is on screen.
 
 import { loadModel } from './robot.js';
 import { Hero } from './hero.js';
 import { Cell } from './cell.js';
-import { Patch } from './patch.js';
+import { motion } from './videos.js';
 
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const motion = { paused: calm.matches };
 
 // Run a scene's step and draw while its canvas is visible. When frames take too long, draw fewer pixels. If that does
 // not help, the limit is elsewhere, for example a phone saving power: go back to full resolution. Where nothing helps,
 // `quit` returns to the still image, and the other 3D scene does not even start.
 let weak = false;
 
-export function play(scene, canvas, after, quit) {
+function play(scene, canvas, after, quit) {
   let visible = false;
   let running = false;
   let last = 0;
@@ -48,12 +47,12 @@ export function play(scene, canvas, after, quit) {
       before = { ratio, time };
       ratio = Math.max(0.7, ratio * (time > 90 ? 0.35 : 0.7));
     } else settled = true;
-    if (settled && time > 70 && quit) weak = true;
+    if (settled && time > 70) weak = true;
   };
 
   const tick = now => {
-    running = visible && !document.hidden && !(weak && quit);
-    if (weak && quit) {
+    running = visible && !document.hidden && !weak;
+    if (weak) {
       watch.disconnect();
       quit();
     }
@@ -64,7 +63,7 @@ export function play(scene, canvas, after, quit) {
     scene.resize(ratio);
     for (let t = Math.min(ms, 50) / 1000; t > 1e-4; t -= 1 / 60) scene.step(Math.min(t, 1 / 60));
     scene.draw();
-    after?.(scene);
+    after(scene);
     requestAnimationFrame(tick);
   };
   const start = () => {
@@ -124,7 +123,7 @@ function hero(model) {
   };
   root.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !calm.matches) {
-      if (e.target.closest('a, label, .demo, .bar')) scene.point();
+      if (e.target.closest('a, label, .demo, .bar, .view')) scene.point();
       else at(e);
     }
   });
@@ -226,169 +225,17 @@ function cell(model) {
   return scene;
 }
 
-// ---------- thesis figure ----------
-
-async function toy() {
-  const root = $('#toy');
-  const table = $('.toy-table');
-  const bowl = $('.bowl');
-  const slider = $('#cut');
-  const says = $('#toy-says');
-  const features = $('.features');
-  const maps = Array.from({ length: 14 }, () => {
-    const b = features.appendChild(document.createElement('button'));
-    b.type = 'button';
-    b.appendChild(Object.assign(document.createElement('canvas'), { width: 26, height: 26 }));
-    return b;
-  });
-  const data = await (await fetch('js/toy.json')).json();
-  root.hidden = false;
-  const scene = new Patch({ table: $('.toy-table canvas'), net: $('.lanes canvas'), maps }, data, {
-    calm: motion.paused,
-  });
-
-  let touched = false;
-  let last = null;
-  const touch = () => {
-    touched = true;
-  };
-  scene.onsettle = () => {
-    const { share, reach, todo } = scene;
-    const { cut: k, off } = scene.toy;
-    const first = reach.findIndex((r, i) => i && r - reach[i - 1] > 0.35);
-    const how =
-      share > 0.93
-        ? 'almost every path arrives'
-        : share > 0.68
-          ? 'most paths arrive'
-          : share > 0.42
-            ? 'about half the paths arrive'
-            : share > 0.14
-              ? 'most paths miss the bowl'
-              : 'almost every path misses the bowl';
-    let text = off.size
-      ? `Layer ${k} without ${off.size === 1 ? 'that feature' : `${off.size} of its features`}: ${how}.`
-      : k
-        ? `Layer ${k} copied: ${how}.`
-        : `Only the input is copied, so this is the network before RL: ${how}.`;
-    if (!todo.length && !off.size) {
-      if (reach[0] > 0.93) text += ' Demonstrations went to this side, so it works without RL.';
-      else if (k === first) text += ' This is the first layer where the copy helps.';
-      else if (k && k < first) text += ' What RL changed is not here yet.';
-    }
-    if (text !== last) says.textContent = last = text;
-  };
-  const set = k => {
-    slider.value = k;
-    scene.set(k);
-  };
-  slider.addEventListener('input', () => {
-    touch();
-    scene.set(+slider.value);
-  });
-  maps.forEach((b, i) =>
-    b.addEventListener('click', () => {
-      touch();
-      scene.toggle(i);
-    })
-  );
-
-  const at = e => {
-    const b = table.getBoundingClientRect();
-    return [((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2];
-  };
-  bowl.addEventListener('pointerdown', e => {
-    touch();
-    bowl.setPointerCapture(e.pointerId);
-  });
-  bowl.addEventListener('pointermove', e => {
-    if (bowl.hasPointerCapture(e.pointerId)) scene.move(...at(e));
-  });
-  bowl.addEventListener('keydown', e => {
-    const d = { ArrowLeft: [-0.08, 0], ArrowRight: [0.08, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
-    if (d) {
-      e.preventDefault();
-      touch();
-      scene.move(scene.bowl[0] + d[0], scene.bowl[1] + d[1]);
-    }
-  });
-  table.addEventListener('pointermove', e => {
-    const [x, y] = at(e);
-    scene.probe = e.pointerType === 'mouse' && Math.max(Math.abs(x), Math.abs(y)) > scene.toy.box ? { x, y } : null;
-  });
-  table.addEventListener('pointerleave', () => {
-    scene.probe = null;
-  });
-
-  // Until someone takes over, walk through the layers once and stop where the copy starts to work
-  if (motion.paused) set(3);
-  play(scene, table, s => {
-    const w = table.clientWidth;
-    bowl.style.transform = `translate(${((s.bowl[0] + 1) / 2) * w}px, ${((1 - s.bowl[1]) / 2) * w}px)`;
-    if (!touched && !motion.paused) {
-      const k = s.time < 3.2 ? 0 : Math.min(3, 1 + Math.floor((s.time - 3.2) / 2.2));
-      if (k !== s.toy.cut) set(k);
-    }
-  });
-  return scene;
-}
-
-// ---------- videos: play on screen only, rest on the last frame if asked to, obey the pause button ----------
-
-function videos() {
-  const all = [...document.querySelectorAll('video')];
-  const seen = new Set();
-  const pause = $('#pause');
-  const apply = v => {
-    if (motion.paused || !seen.has(v)) v.pause();
-    else
-      v.play().catch(() => {
-        v.controls = true;
-      });
-  };
-  const watch = new IntersectionObserver(
-    es =>
-      es.forEach(e => {
-        e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
-        apply(e.target);
-      }),
-    { threshold: 0.15 }
-  );
-  const adopt = v => {
-    all.includes(v) || all.push(v);
-    if (v.dataset.rest) {
-      v.loop = false;
-      v.addEventListener('ended', () =>
-        setTimeout(() => {
-          v.currentTime = 0;
-          apply(v);
-        }, +v.dataset.rest)
-      );
-    }
-    watch.observe(v);
-  };
-  all.slice().forEach(adopt);
-  pause.hidden = false;
-  const show = () => {
-    pause.textContent = motion.paused ? 'Play all motion' : 'Pause all motion';
-  };
-  pause.addEventListener('click', () => {
-    motion.paused = !motion.paused;
-    scenes.forEach(s => {
-      s.calm = motion.paused;
-    });
-    all.forEach(apply);
-    show();
-  });
-  show();
-  return adopt;
-}
+// ---------- start ----------
 
 const scenes = [];
-videos();
+document.addEventListener('motion', () =>
+  scenes.forEach(s => {
+    s.calm = motion.paused;
+  })
+);
 // Each figure stands alone: if one cannot run here, its still image stays and the others carry on
 const model = loadModel('robot/g1.bin');
-for (const figure of [hero, cell, toy]) {
+for (const figure of [hero, cell]) {
   try {
     scenes.push(await figure(await model));
   } catch (e) {

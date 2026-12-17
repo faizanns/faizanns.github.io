@@ -176,6 +176,17 @@ video {
 h3 + .status {
   margin-top: 2px;
 }
+h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+h3 a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+.page-link {
+  font-weight: 560;
+}
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

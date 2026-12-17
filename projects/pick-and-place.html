@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Humanoid pick-and-place | Faizan Shaikh</title>
+  <meta name="description" content="A Unitree G1 humanoid picks a part from a table and places it into a tray, with FoundationPose and cuRobo. Team project at Siemens, Munich.">
+  <link rel="canonical" href="https://faizanns.github.io/projects/pick-and-place.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Faizan Shaikh">
+  <meta property="og:title" content="Humanoid pick-and-place">
+  <meta property="og:description" content="A Unitree G1 humanoid picks a part from a table and places it into a tray, with FoundationPose and cuRobo. Team project at Siemens, Munich.">
+  <meta property="og:url" content="https://faizanns.github.io/projects/pick-and-place.html">
+  <meta property="og:image" content="https://faizanns.github.io/media/pickplace.jpg">
+  <meta property="og:image:width" content="640">
+  <meta property="og:image:height" content="360">
+  <meta property="og:image:alt" content="A simulated Unitree G1 hand closing around a small part on a table.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../project.css">
+</head>
+<body>
+
+<a class="back" href="../#pick-and-place">&larr; Faizan Shaikh</a>
+
+<header class="title">
+  <h1>Humanoid pick-and-place</h1>
+  <p class="subtitle">From a camera image to a grasp on a Unitree&nbsp;G1, and how to find the errors in between</p>
+  <p class="authors">Faizan Shaikh</p>
+  <p>Siemens AG, Munich</p>
+  <p class="status">Team project. In progress. This page covers my parts.</p>
+  <p class="built-on">Builds on <a href="https://github.com/NVlabs/FoundationPose">FoundationPose</a>, <a href="https://github.com/NVlabs/curobo">cuRobo</a> and <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a></p>
+</header>
+
+<main>
+
+  <figure>
+    <img src="../media/pickplace.jpg" width="640" height="360"
+         alt="A simulated Unitree G1 hand closing around a small part on a table, with the coordinate axes of the grasp drawn over it.">
+    <figcaption><b>Figure 1.</b> The hand closing on the part in simulation. The coloured axes show the pose of the grasp.</figcaption>
+  </figure>
+
+  <section class="abstract">
+    <h2>Abstract</h2>
+    <p>
+      A Unitree&nbsp;G1 humanoid with Dex3-1 hands picks a motor cover from a table and places it into a parts tray.
+      FoundationPose <a class="cite" href="#ref-1">[1]</a> finds the part and cuRobo <a class="cite" href="#ref-2">[2]</a> plans a collision-free path for the arm. Between the two lies
+      a chain of coordinate frames, from the camera in the robot’s head to its hand, where small errors add up to missed
+      grasps. My work connects these parts into one pipeline, measures how accurate they are on real objects, and traces
+      the remaining errors to their source.
+    </p>
+  </section>
+
+  <h2>Pipeline</h2>
+  <figure class="wide">
+    <ol class="flow">
+      <li><b>Camera</b> Colour and depth images from the robot’s head</li>
+      <li><b>FoundationPose</b> Position and orientation of the part</li>
+      <li><b>Transform chain</b> From the camera frame to the robot frame</li>
+      <li><b>cuRobo</b> A collision-free path for the arm</li>
+      <li><b>Robot</b> The arm moves and the hand grasps</li>
+    </ol>
+    <figcaption><b>Figure 2.</b> From image to grasp. The robot has no fixed base, so the transform chain has to account for how its body is posed. The legs and waist are locked while the arm is planned.</figcaption>
+  </figure>
+
+  <h2>My parts</h2>
+  <h3>Measuring pose accuracy</h3>
+  <p>
+    I built a ground truth setup with AprilTags <a class="cite" href="#ref-3">[3]</a>, printed markers whose position a camera can measure precisely, and
+    compared FoundationPose against it on real objects.
+  </p>
+  <h3>Tracing the hand position error</h3>
+  <p>
+    The hand was predicted <span class="nowrap">1&ndash;2&nbsp;cm</span> away from where it really was. I traced this
+    error to the mount of the head camera. If the mount is a degree or two off from what the robot assumes, the robot sees
+    every part in slightly the wrong place, and reaches there.
+  </p>
+  <figure>
+    <img class="plain" src="../images/cell.webp" width="1440" height="1200" loading="lazy"
+         alt="A G1 humanoid at a table reaches for a small part. An orange outline shows where its camera sees the part, about two centimetres from where it really is, so a finger comes down on top of it.">
+    <figcaption><b>Figure 3.</b> What a small camera mount error does to a grasp. Orange is where the robot believes the part is. An illustration with the public G1 model, not project data. <a href="../3d.html#cell">Try it in the 3D demo</a></figcaption>
+  </figure>
+  <h3>A shared table frame</h3>
+  <p>AprilTags on the table define a coordinate frame, so that positions on the table can be given relative to it.</p>
+  <h3>Simulation studies</h3>
+  <p>In Isaac&nbsp;Lab <a class="cite" href="#ref-4">[4]</a> I studied three steps of the task:</p>
+  <ul>
+    <li>how deep the hand should grasp the part,</li>
+    <li>placing the part into a tray slot,</li>
+    <li>picking while the robot balances on its own legs.</li>
+  </ul>
+
+  <h2>Results</h2>
+  <table>
+    <caption><b>Table 1.</b> Measured errors.</caption>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">FoundationPose against AprilTag ground truth, 54&nbsp;mm part</th><td>1.7&nbsp;mm median position error</td></tr>
+      <tr><th scope="row">Predicted hand position, traced to the head camera’s mount</th><td>1&ndash;2&nbsp;cm error</td></tr>
+    </tbody>
+  </table>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-1">Bowen Wen et al. <a href="https://arxiv.org/abs/2312.08344">FoundationPose: Unified 6D Pose Estimation and Tracking of Novel Objects</a>. arXiv, 2023.</li>
+    <li id="ref-2">Balakumar Sundaralingam et al. <a href="https://arxiv.org/abs/2310.17274">cuRobo: Parallelized Collision-Free Minimum-Jerk Robot Motion Generation</a>. arXiv, 2023.</li>
+    <li id="ref-3">Edwin Olson. <a href="https://doi.org/10.1109/ICRA.2011.5979561">AprilTag: A Robust and Flexible Visual Fiducial System</a>. ICRA, 2011.</li>
+    <li id="ref-4">NVIDIA et al. <a href="https://arxiv.org/abs/2511.04831">Isaac Lab: A GPU-Accelerated Simulation Framework for Multi-Modal Robot Learning</a>. arXiv, 2025.</li>
+  </ol>
+
+</main>
+
+<nav class="more" aria-labelledby="more">
+  <h2 id="more">Other projects</h2>
+  <ul>
+    <li><a href="thesis.html">What does reinforcement learning change inside a VLA policy?</a></li>
+    <li><a href="rocky.html">Rocky vs. the Chicken</a></li>
+    <li><a href="scanner.html">Image classification on a live scanner</a></li>
+  </ul>
+</nav>
+
+<footer>
+  <p>
+    Figure 3: Unitree G1 model from <a href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a> (BSD-3-Clause).
+  </p>
+</footer>
+
+</body>
+</html>

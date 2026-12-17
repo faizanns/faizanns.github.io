@@ -37,6 +37,8 @@ h1, h2 { font-family: var(--display); font-weight: 900; font-stretch: 75%; lette
 h2 { font-size: clamp(3rem, 7.4vw, 7rem); text-wrap: balance; }
 .status { color: var(--muted); font-weight: 550; text-wrap: balance; }
 
+.page-link { margin-top: 14px; font-weight: 600; }
+
 /* ---------- Opening: the robot stands between two words ---------- */
 
 .hero { position: relative; height: 100svh; min-height: 560px; max-height: 1300px; overflow: clip; isolation: isolate; background: linear-gradient(#e6e9eb, #dfe3e5 78%, var(--studio)); transition: background-color .5s; }

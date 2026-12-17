@@ -20,7 +20,9 @@ Nothing to install: everything the page needs is in the repo.
   - **Portfolio** (`index.html`), the default, laid out like a researcher's homepage: photo, short bio, projects (thesis,
     pick-and-place, Rocky, opdi-Tex scanner), experience, education, skills.
   - **3D demo** (`3d.html`), which says that it was built with an AI coding assistant: the same content around a live Unitree G1 and the camera mount figure.
-- The texts exist in both files. Change them together.
+- Each project has its own page in `projects/` (thesis, pick-and-place, rocky, scanner), linked from both views. They say
+  more than the rows, from the same sources: the page texts, the CV and the cited papers.
+- The short texts exist in both views and the facts again on the project pages. Change them together.
 - Sources: the project texts are the owner's own, from the first version of the page. Experience, education and skills
   come from the CV.
 - `media/rocky.mp4` was cut to its first 5.17 s, so that it ends with the duck held up, and got colour tags so that its
@@ -64,7 +66,7 @@ Nothing to install: everything the page needs is in the repo.
 - The supervisor is not named in the bio.
 - The owner reports that the team leads approved using the pick-and-place repo work on this page.
 - The duck clip follows a LAFAN1 motion (CC BY-NC-ND 4.0). The owner chose to show one short clip with credit.
-  Keep it to that one clip.
+  Keep it to that one clip; the four stills on the Rocky page are frames of it (`media/rocky-1.jpg` to `-4.jpg`).
 
 ## Media sources
 

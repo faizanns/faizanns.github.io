@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What does reinforcement learning change inside a VLA policy? | Faizan Shaikh</title>
+  <meta name="description" content="Bachelor thesis: comparing NVIDIA’s GR00T N1.5 before and after PPO on LIBERO-Spatial, with activation patching and sparse autoencoders.">
+  <link rel="canonical" href="https://faizanns.github.io/projects/thesis.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Faizan Shaikh">
+  <meta property="og:title" content="What does reinforcement learning change inside a VLA policy?">
+  <meta property="og:description" content="Bachelor thesis: comparing NVIDIA’s GR00T N1.5 before and after PPO on LIBERO-Spatial, with activation patching and sparse autoencoders.">
+  <meta property="og:url" content="https://faizanns.github.io/projects/thesis.html">
+  <meta property="og:image" content="https://faizanns.github.io/media/vla.jpg">
+  <meta property="og:image:width" content="1032">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Four tabletop tasks in simulation, run by the model before RL on the left and after RL on the right.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../project.css">
+  <script type="module" src="../js/videos.js"></script>
+</head>
+<body>
+
+<a class="back" href="../#thesis">&larr; Faizan Shaikh</a>
+
+<header class="title">
+  <h1>What does reinforcement learning change inside a VLA policy?</h1>
+  <p class="subtitle">Using explainable AI to interpret the internal changes in vision-language-action models after reinforcement learning-based fine-tuning</p>
+  <p class="authors">Faizan Shaikh</p>
+  <p>Technische Hochschule Ingolstadt</p>
+  <p class="status">Bachelor thesis. In progress.</p>
+  <p class="built-on">Builds on <a href="https://github.com/RLinf/RLinf">RLinf</a>, <a href="https://github.com/NVIDIA/Isaac-GR00T">Isaac-GR00T</a> and <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a></p>
+</header>
+
+<main>
+
+  <figure class="wide">
+    <video autoplay loop muted playsinline width="1032" height="512" poster="../media/vla.jpg"
+           aria-label="Four tabletop tasks in simulation, run by the model before RL on the left and after RL on the right.">
+      <source src="../media/vla.mp4" type="video/mp4">
+    </video>
+    <figcaption class="pair"><span>Before RL</span> <span>After RL</span></figcaption>
+  </figure>
+  <p class="note"><b>Figure 1.</b> The same four LIBERO-Spatial tasks for both models: pick up the black bowl and put it on the plate. Played at 1.5&times; speed.</p>
+
+  <section class="abstract">
+    <h2>Abstract</h2>
+    <p>
+      Vision-language-action (VLA) models turn camera images and an instruction into robot actions. Reinforcement learning
+      can make such a model succeed far more often, but it is not clear what it changes inside the model. This thesis
+      compares NVIDIA’s GR00T&nbsp;N1.5 <a class="cite" href="#ref-1">[1]</a> before and after fine-tuning with PPO <a class="cite" href="#ref-2">[2]</a> on the LIBERO-Spatial
+      benchmark <a class="cite" href="#ref-3">[3]</a>, using checkpoints released by RLinf <a class="cite" href="#ref-4">[4]</a>. It looks first at how the two models behave, then at
+      where they differ inside, with activation patching and sparse autoencoders. Ablating and steering the features found
+      this way, while the robot acts, tests whether they cause the gain.
+    </p>
+  </section>
+
+  <h2>Questions</h2>
+  <ol>
+    <li><strong>Behaviour.</strong> What does the model do differently after reinforcement learning?</li>
+    <li><strong>Location.</strong> Where inside the model does that difference come from?</li>
+    <li><strong>Cause.</strong> Which internal features changed, and do they cause the higher success rate?</li>
+  </ol>
+
+  <h2>Method</h2>
+  <figure class="wide">
+    <ol class="flow">
+      <li><b>Input</b> Camera images, the instruction and the robot’s state</li>
+      <li><b>Vision-language model</b> Reads the images and the instruction</li>
+      <li><b>Action head</b> A diffusion transformer that turns noise into actions</li>
+      <li><b>Output</b> The next 16 robot actions, run in simulation</li>
+    </ol>
+    <figcaption><b>Figure 2.</b> GR00T in short. Both checkpoints share this structure, so their activations can be compared layer by layer.</figcaption>
+  </figure>
+
+  <h3>Two checkpoints, one architecture</h3>
+  <p>
+    The first checkpoint was fine-tuned on demonstrations (supervised fine-tuning). The second is the result of continuing
+    with PPO in simulation. Both come from RLinf, so the thesis analyses public models and does not train its own.
+  </p>
+  <h3>Activation patching</h3>
+  <p>
+    Both models get the same input. An activation inside one model is then replaced with the activation at the same place
+    in the other. How far the output moves shows how much of the difference passes through that place <a class="cite" href="#ref-5">[5]</a>.
+  </p>
+  <h3>Sparse autoencoders</h3>
+  <p>
+    A sparse autoencoder splits a layer’s activations into many features, of which only a few are active at a time. These are
+    often easier to interpret than single neurons <a class="cite" href="#ref-6">[6]</a>. Comparing the features of both models shows which ones changed.
+  </p>
+  <h3>Ablation and steering</h3>
+  <p>
+    A feature that changed is not necessarily a feature that matters. So the features are switched off or amplified while
+    the model controls the robot, to see whether success follows.
+  </p>
+
+  <h2>Status</h2>
+  <p>The thesis is in progress. This page describes the question and the method, not results.</p>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-1">NVIDIA et al. <a href="https://arxiv.org/abs/2503.14734">GR00T N1: An Open Foundation Model for Generalist Humanoid Robots</a>. arXiv, 2025.</li>
+    <li id="ref-2">John Schulman et al. <a href="https://arxiv.org/abs/1707.06347">Proximal Policy Optimization Algorithms</a>. arXiv, 2017.</li>
+    <li id="ref-3">Bo Liu et al. <a href="https://arxiv.org/abs/2306.03310">LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning</a>. arXiv, 2023.</li>
+    <li id="ref-4">Hongzhi Zang et al. <a href="https://arxiv.org/abs/2510.06710">RLinf-VLA: A Unified and Efficient Framework for Reinforcement Learning of Vision-Language-Action Models</a>. arXiv, 2025.</li>
+    <li id="ref-5">Fred Zhang and Neel Nanda. <a href="https://arxiv.org/abs/2309.16042">Towards Best Practices of Activation Patching in Language Models: Metrics and Methods</a>. ICLR, 2024.</li>
+    <li id="ref-6">Hoagy Cunningham et al. <a href="https://arxiv.org/abs/2309.08600">Sparse Autoencoders Find Highly Interpretable Features in Language Models</a>. arXiv, 2023.</li>
+  </ol>
+
+</main>
+
+<nav class="more" aria-labelledby="more">
+  <h2 id="more">Other projects</h2>
+  <ul>
+    <li><a href="pick-and-place.html">Humanoid pick-and-place</a></li>
+    <li><a href="rocky.html">Rocky vs. the Chicken</a></li>
+    <li><a href="scanner.html">Image classification on a live scanner</a></li>
+  </ul>
+</nav>
+
+<footer>
+  <p>
+    The clip shows GR00T N1.5 (NVIDIA) checkpoints from RLinf on LIBERO.
+  </p>
+  <button type="button" id="pause" data-play="Play videos" hidden>Pause videos</button>
+</footer>
+
+</body>
+</html>

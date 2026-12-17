@@ -36,7 +36,8 @@ respects "reduce motion", works with keyboard and touch, and sends no request to
 index.html, style.css    the portfolio page
 3d.html, 3d.css          the 3D view
 404.html                 for addresses that do not exist
-js/videos.js             plays and pauses the clips, for both views
+projects/, project.css   one page per project, in the form of a paper's project page; they also load style.css
+js/videos.js             plays and pauses the clips, on every page
 js/                      everything else belongs to the 3D view; 3d.js starts the scenes
 robot/g1.bin             the G1 with Dex3-1 hands, 460 KB; written by tools/build_robot.mjs
 fonts/                   Hubot Sans and Mona Sans

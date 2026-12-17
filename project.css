@@ -1,0 +1,271 @@
+/* The project pages in projects/, in the form of a paper's project page. Loaded after style.css. */
+
+.back {
+  position: absolute;
+  top: 36px;
+  left: 24px;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+/* ---------- Title block ---------- */
+
+.title {
+  text-align: center;
+}
+.title h1 {
+  max-width: 21em;
+  margin-inline: auto;
+  font-size: clamp(1.875rem, 4.6vw, 2.625rem);
+  text-wrap: balance;
+}
+.subtitle {
+  max-width: 38em;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.authors {
+  margin-top: 22px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+.authors + p {
+  margin-top: 2px;
+}
+.title .status {
+  margin-top: 2px;
+}
+.built-on {
+  margin-top: 16px;
+}
+
+/* ---------- Text and figures ---------- */
+
+main > * {
+  max-width: 720px;
+  margin-inline: auto;
+}
+main > .wide {
+  max-width: none;
+}
+main > figure {
+  margin-block: 36px;
+}
+h2 {
+  margin-top: 60px;
+}
+main h3 {
+  margin: 30px 0 6px;
+}
+main > h3 {
+  margin-inline: auto;
+}
+figcaption {
+  max-width: 720px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+figcaption.pair {
+  max-width: none;
+  margin-top: 8px;
+}
+figcaption b,
+.note b {
+  color: var(--text);
+  font-weight: 600;
+}
+.note {
+  max-width: 720px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.abstract {
+  margin-top: 44px;
+}
+.abstract h2 {
+  margin: 0 0 12px;
+  text-align: center;
+}
+main ul,
+main ol:not([class]) {
+  padding-left: 1.3em;
+  margin-block: 10px 0;
+}
+main li + li {
+  margin-top: 6px;
+}
+.plain {
+  background: none;
+  border-radius: 0;
+}
+
+/* Steps from left to right, or from top to bottom on a phone */
+.flow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow li {
+  position: relative;
+  margin: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fafbfc;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.flow b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 640;
+  line-height: 1.3;
+}
+.flow li + li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  width: 8px;
+  height: 8px;
+  border: solid #8b949e;
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.steps p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-block: 1.5px solid var(--text);
+  line-height: 1.4;
+}
+caption {
+  padding-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+caption b {
+  color: var(--text);
+  font-weight: 600;
+}
+th,
+td {
+  padding: 10px 16px 10px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: inherit;
+}
+thead th {
+  border-top: 0;
+  font-weight: 600;
+}
+td:last-child {
+  padding-right: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- References and the way on ---------- */
+
+.refs {
+  margin-block: 0;
+  padding-left: 2em;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.refs li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.refs li:target {
+  background: var(--soft);
+}
+.cite {
+  text-decoration: none;
+}
+.more {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.more h2 {
+  margin: 0 0 8px;
+  font-size: 1.0313rem;
+}
+.more ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.more + footer {
+  margin-top: 32px;
+}
+
+@media (max-width: 760px) {
+  .flow {
+    grid-auto-flow: row;
+    gap: 26px;
+  }
+  .flow li + li::before {
+    top: -19px;
+    left: 50%;
+    transform: translateX(-50%) rotate(135deg);
+  }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-top: 76px;
+  }
+  .back {
+    top: 28px;
+    left: 20px;
+  }
+}
+
+@media print {
+  .back,
+  .more {
+    display: none;
+  }
+  h2 {
+    margin-top: 7mm;
+  }
+  figure,
+  table {
+    break-inside: avoid;
+  }
+}

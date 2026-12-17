@@ -22,7 +22,15 @@ Standard page: it should look like a researcher's homepage. The owner found the 
 default.
 
 - White, lots of whitespace, one typeface (Mona Sans), works on mobile. No 3D, no effects, nothing from `3d.css`.
-- One row per project: looping clip or still on the left, title, status line and short text on the right.
+- One row per project: looping clip or still on the left, title, status line and short text on the right. The title and
+  "Project page" lead to the project's own page.
+
+Project pages (`projects/`, `project.css`): they should look like the project page of a research paper.
+
+- Order: title, author, affiliation, status, clip or photo, abstract, method or system, the owner's parts, results if they
+  may be shown, references, other projects. Figures and tables are numbered.
+- The content rules below apply here too. A page without results says so in one sentence.
+- References: only papers of things the project uses. Check title, authors and year at the source before adding one.
 
 3D view:
 

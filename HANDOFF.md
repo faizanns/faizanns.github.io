@@ -15,6 +15,10 @@ Nothing to install: everything the page needs is in the repo.
 
 ## Where things stand
 
+- **Only the main page is online.** The owner took the project pages (`projects/`) and the game (`3d.html`) down until
+  there is time to review them. Both are complete on the branch `project-pages`. Their styles, scripts and media are still
+  on `dev`. To put them back, revert the commit "Take the project pages and the game offline". The points below describe
+  the full site.
 - The site is live at https://faizanns.github.io, published from `dev`. Every push to `dev` goes live. There is no `main`.
 - Two parts, with a switch at the top of both:
   - **Portfolio** (`index.html`), the default, laid out like a researcher's homepage: photo, short bio, projects (thesis,

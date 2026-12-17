@@ -43,11 +43,6 @@
 </head>
 <body>
 
-<nav class="view" aria-label="View">
-  <a href="./" aria-current="page">Portfolio</a>
-  <a href="3d.html">Vibe-coded game</a>
-</nav>
-
 <header class="intro">
   <div>
     <h1>Faizan Shaikh</h1>
@@ -81,7 +76,7 @@
         <figcaption class="pair"><span>Before RL</span> <span>After RL</span></figcaption>
       </figure>
       <div>
-        <h3><a href="projects/thesis.html">What does reinforcement learning change inside a VLA policy?</a></h3>
+        <h3>What does reinforcement learning change inside a VLA policy?</h3>
         <p class="status">Bachelor thesis, THI Ingolstadt. In progress.</p>
         <p>
           Reinforcement learning can make a vision-language-action model succeed far more often, but it is not clear what
@@ -89,7 +84,7 @@
           benchmark, using checkpoints released by <a href="https://github.com/RLinf/RLinf">RLinf</a>: first how the two
           models behave, then where they differ inside, with activation patching and sparse autoencoders.
         </p>
-        <p class="page-link"><a href="projects/thesis.html" aria-label="Project page: What does reinforcement learning change inside a VLA policy?">Project page</a></p>
+        <p class="status">Project page coming soon.</p>
       </div>
     </article>
 
@@ -97,7 +92,7 @@
       <img src="media/pickplace.jpg" width="640" height="360" loading="lazy"
            alt="A simulated Unitree G1 hand closing around a small part on a table, with the coordinate axes of the grasp drawn over it.">
       <div>
-        <h3><a href="projects/pick-and-place.html">Humanoid pick-and-place</a></h3>
+        <h3>Humanoid pick-and-place</h3>
         <p class="status">Team project, Siemens, Munich. In progress.</p>
         <p>
           A Unitree&nbsp;G1 finds a small part on a table, picks it up and places it in a tray. The full task runs in
@@ -105,7 +100,6 @@
           I built the grasp check, a table frame calibrated from several AprilTags, the measurement of a mismatch between
           the head camera and the robot model, and a guarded tool that runs planned arm motions on the robot.
         </p>
-        <p class="page-link"><a href="projects/pick-and-place.html" aria-label="Project page: Humanoid pick-and-place">Project page</a></p>
       </div>
     </article>
 
@@ -115,7 +109,7 @@
         <source src="media/rocky.mp4" type="video/mp4">
       </video>
       <div>
-        <h3><a href="projects/rocky.html">Rocky vs. the Chicken</a></h3>
+        <h3>Rocky vs. the Chicken</h3>
         <p class="status">Personal project. In progress.</p>
         <p>
           An experiment in directing an AI coding agent. Claude Code wrote the code and made the infographics. I reviewed
@@ -129,7 +123,6 @@
           balanced; PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch make it a
           better boxer?
         </p>
-        <p class="page-link"><a href="projects/rocky.html" aria-label="Project page: Rocky vs. the Chicken">Project page</a></p>
       </div>
     </article>
 
@@ -137,7 +130,7 @@
       <img src="media/scanner.jpg" width="1280" height="720" loading="lazy"
            alt="Sixteen round biscuits on the blue conveyor belt of a scanner, some whole, some cracked, broken or smeared with filling.">
       <div>
-        <h3><a href="projects/scanner.html">Image classification on a live scanner</a></h3>
+        <h3>Image classification on a live scanner</h3>
         <p class="status">opdi-Tex GmbH, Eresing. Internship, 2025.</p>
         <p>
           A system that sorts images from the company’s scanners into classes while the scanner runs. Its web interface
@@ -147,7 +140,6 @@
           My parts: the classification models, with over 99% accuracy on the company’s scanner data; the automated path
           from dataset to deployment; real-time inference on NVIDIA GPUs; and the web interface in Svelte.
         </p>
-        <p class="page-link"><a href="projects/scanner.html" aria-label="Project page: Image classification on a live scanner">Project page</a></p>
       </div>
     </article>
   </section>
@@ -165,7 +157,7 @@
           I wrote the initial plan for the team’s autonomous pick-and-place on a 29-DoF Unitree&nbsp;G1. I extended the
           team’s cuRobo, FoundationPose and Isaac&nbsp;Lab pipeline with collision-aware grasping and placing, and built the
           grasp check, the table calibration and the arm execution tool for the real robot
-          (<a href="projects/pick-and-place.html">see the project</a>).
+          (<a href="#pick-and-place">see the project</a>).
         </p>
         <p>
           I deployed and tested VR teleoperation from Meta Quest, Apple Vision Pro and Pico headsets, and NVIDIA’s SONIC

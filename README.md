@@ -3,7 +3,8 @@
 The portfolio of Faizan Shaikh, in plain HTML, CSS and JavaScript modules: no framework, no libraries, no build step.
 What is in this repository is what the browser gets.
 
-It has two parts, with a switch between them:
+At the moment only the main page is online. The project pages and the game are on the branch `project-pages`.
+The full site has two parts, with a switch between them:
 
 - **Portfolio** (`index.html`, `projects/`): photo, short bio, one row per project with a page of its own, experience. The
   only script pauses the clips while they are off screen.

@@ -8,6 +8,8 @@ current state and open items. `README.md` has the file layout, the generated fil
 
 ## Site rules
 
+At the moment only the main page is online (see `HANDOFF.md`). The rules for the other pages apply when they come back.
+
 All pages:
 
 - No framework, no library, no build step, no request to another server. Everything the pages load is in this repo.
@@ -15,6 +17,7 @@ All pages:
 - The switch at the top links the portfolio (the default) and the "Vibe-coded game". The owner wants that label and the
   disclaimer on the game page, to be honest about how it was made. Keep both.
 - Respect "reduce motion" and keep the pause button. No skill bars, animated counters, "coming soon" sections or GIFs.
+  One exception, at the owner's request: the line "Project page coming soon" under the thesis.
 - Keep the Open Graph tags and favicon working. `og:image` needs an absolute URL.
 - Keep the credits in the footer. Do not add a "layout after ..." line; the owner had it removed.
 

@@ -9,9 +9,6 @@ const HIP = 0.125; // half the distance between the feet
 const TOE = 0.14; // how far they point outwards
 export const CUBE = 0.045; // half the edge of the cube the hands are made to hold
 
-// Pinch grasp of the left hand: where the finger pads meet (wrist frame), and the angle between forearm and approach
-export const PINCH = { centre: [0.13, -0.082], tilt: 1.15 };
-
 // Standing posture the solver falls back to wherever the goals leave freedom
 const STAND = { hip_pitch: -0.3, knee: 0.6, ankle_pitch: -0.3, shoulder_pitch: 0.28, shoulder_roll: 0.2, elbow: 0.95 };
 // How reluctant each joint is to leave that posture
@@ -129,36 +126,6 @@ export class G1 {
     q[id[`${n}_hand_thumb_0_link`]] = 0;
     q[id[`${n}_hand_thumb_1_link`]] = mix(-0.6, 0.02, c) * k;
     q[id[`${n}_hand_thumb_2_link`]] = mix(0.1, 0.12, c) * k;
-  }
-
-  // Pinch between the thumb and the other two fingers, `gap` metres apart, around PINCH.centre
-  pinch(s, gap) {
-    const q = this.robot.q;
-    const id = this.id;
-    const n = SIDES[s];
-    const k = s ? -1 : 1;
-    const [cx, cy] = PINCH.centre;
-    const ox = (Math.sin(PINCH.tilt) * gap) / 2;
-    const oy = (Math.cos(PINCH.tilt) * gap) / 2;
-    const reach = (x, y, bend) => {
-      // two-link inverse kinematics from the finger's base to the pad
-      const a = 0.0458;
-      const b = 0.0429;
-      const pad = 0.2065;
-      const d = Math.min(Math.hypot(x, y), a + b - 1e-4);
-      const e = Math.acos((d * d - a * a - b * b) / (2 * a * b));
-      const r = Math.atan2(b * Math.sin(e), a + b * Math.cos(e));
-      return [Math.atan2(y, x) - bend * r, bend * (e - pad)];
-    };
-    const f = reach(cx + ox - 0.1192, cy + oy - 0.0046, -1);
-    const t = reach(cx - ox - 0.0645, cy - oy + 0.0163, 1);
-    for (const g of ['index', 'middle']) {
-      q[id[`${n}_hand_${g}_0_link`]] = f[0] * k;
-      q[id[`${n}_hand_${g}_1_link`]] = f[1] * k;
-    }
-    q[id[`${n}_hand_thumb_0_link`]] = 0;
-    q[id[`${n}_hand_thumb_1_link`]] = (t[0] + Math.PI / 2) * k;
-    q[id[`${n}_hand_thumb_2_link`]] = t[1] * k;
   }
 
   // ---------- walking ----------

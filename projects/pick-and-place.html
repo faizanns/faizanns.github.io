@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Humanoid pick-and-place | Faizan Shaikh</title>
-  <meta name="description" content="A Unitree G1 humanoid picks a part from a table and places it into a tray, with FoundationPose and cuRobo. Team project at Siemens, Munich.">
+  <meta name="description" content="A Unitree G1 humanoid picks a small part from a table and places it in a tray. The full task runs in simulation, and parts of it on the real robot. Team project at Siemens, Munich.">
   <link rel="canonical" href="https://faizanns.github.io/projects/pick-and-place.html">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Faizan Shaikh">
   <meta property="og:title" content="Humanoid pick-and-place">
-  <meta property="og:description" content="A Unitree G1 humanoid picks a part from a table and places it into a tray, with FoundationPose and cuRobo. Team project at Siemens, Munich.">
+  <meta property="og:description" content="A Unitree G1 humanoid picks a small part from a table and places it in a tray. The full task runs in simulation, and parts of it on the real robot. Team project at Siemens, Munich.">
   <meta property="og:url" content="https://faizanns.github.io/projects/pick-and-place.html">
   <meta property="og:image" content="https://faizanns.github.io/media/pickplace.jpg">
   <meta property="og:image:width" content="640">
@@ -32,7 +32,7 @@
 
 <header class="title">
   <h1>Humanoid pick-and-place</h1>
-  <p class="subtitle">From a camera image to a grasp on a Unitree&nbsp;G1, and how to find the errors in between</p>
+  <p class="subtitle">Grasp check, calibration and guarded arm motion for a Unitree&nbsp;G1</p>
   <p class="authors">Faizan Shaikh</p>
   <p>Siemens AG, Munich</p>
   <p class="status">Team project. In progress. This page covers my parts.</p>
@@ -50,62 +50,140 @@
   <section class="abstract">
     <h2>Abstract</h2>
     <p>
-      A Unitree&nbsp;G1 humanoid with Dex3-1 hands picks a motor cover from a table and places it into a parts tray.
-      FoundationPose <a class="cite" href="#ref-1">[1]</a> finds the part and cuRobo <a class="cite" href="#ref-2">[2]</a> plans a collision-free path for the arm. Between the two lies
-      a chain of coordinate frames, from the camera in the robot’s head to its hand, where small errors add up to missed
-      grasps. My work connects these parts into one pipeline, measures how accurate they are on real objects, and traces
-      the remaining errors to their source.
+      A Unitree&nbsp;G1 humanoid with Dex3-1 hands finds a small rigid part with its head camera, picks it up from a table
+      and places it in a slot of a tray. The full task runs in simulation. On the real robot, perception, calibration, the
+      grasp check and free-space arm moves have run, but not yet a full pick at the table. I built the grasp check,
+      measured a mismatch between the head camera and the robot model, calibrated a table frame from several AprilTags, and
+      wrote the tool that runs planned arm motions within safety limits.
     </p>
   </section>
 
   <h2>Pipeline</h2>
   <figure class="wide">
     <ol class="flow">
-      <li><b>Camera</b> Colour and depth images from the robot’s head</li>
-      <li><b>FoundationPose</b> Position and orientation of the part</li>
-      <li><b>Transform chain</b> From the camera frame to the robot frame</li>
-      <li><b>cuRobo</b> A collision-free path for the arm</li>
-      <li><b>Robot</b> The arm moves and the hand grasps</li>
+      <li><b>Camera stream</b> Colour and depth images from the robot’s head <span class="by">Shared</span></li>
+      <li><b>Part pose</b> FoundationPose finds its position and orientation <span class="by">Shared</span></li>
+      <li><b>Frame chain</b> From the camera frame to the robot frame <span class="by mine">Mine</span></li>
+      <li><b>Arm plan</b> cuRobo finds a path without collisions <span class="by">Shared</span></li>
+      <li><b>Arm execution</b> The path, sent to the arm within limits <span class="by mine">Mine</span></li>
+      <li><b>Grasp and check</b> Close the hand, then test if it holds the part <span class="by mine">Mine</span></li>
     </ol>
-    <figcaption><b>Figure 2.</b> From image to grasp. The robot has no fixed base, so the transform chain has to account for how its body is posed. The legs and waist are locked while the arm is planned.</figcaption>
+    <p class="over"><b>ROS&nbsp;2 state machine</b> Ties the steps together <span class="by">Teammate’s</span></p>
+    <figcaption><b>Figure 2.</b> The steps of the task. “Mine” means that I wrote all or most of the code, “shared” that I extended or connected code by teammates. FoundationPose <a class="cite" href="#ref-1">[1]</a> and cuRobo <a class="cite" href="#ref-2">[2]</a> are existing software by NVIDIA. The legs stay locked while the arm is planned; waist yaw was locked at first and freed later.</figcaption>
   </figure>
 
-  <h2>My parts</h2>
-  <h3>Measuring pose accuracy</h3>
-  <p>
-    I built a ground truth setup with AprilTags <a class="cite" href="#ref-3">[3]</a>, printed markers whose position a camera can measure precisely, and
-    compared FoundationPose against it on real objects.
-  </p>
-  <h3>Tracing the hand position error</h3>
-  <p>
-    The hand was predicted <span class="nowrap">1&ndash;2&nbsp;cm</span> away from where it really was. I traced this
-    error to the mount of the head camera. If the mount is a degree or two off from what the robot assumes, the robot sees
-    every part in slightly the wrong place, and reaches there.
-  </p>
+  <h2>My main parts</h2>
+  <h3 id="grasp-check">A grasp check on the real hand</h3>
+  <dl class="part">
+    <div><dt>Problem</dt><dd>Without a check, nothing notices when the hand closes, the arm lifts, and the part stays on the table.</dd></div>
+    <div><dt>What I did</dt><dd>I tested the hand’s tactile sensors first and found them unreliable for this task. The fingers cannot enclose a small part on a surface deeply enough to load the pads, so a solid grasp often gave no reading. I replaced them with a check on how far the finger joints close (Figure&nbsp;3). Tactile readings now only add confidence.</dd></div>
+    <div><dt>Result</dt><dd>On the real right hand, the check separates a held part from an empty hand. Closing in two stages also stopped a motor from overheating.</dd></div>
+    <div><dt>Limits</dt><dd>Tested with one known part and a few grips, not on the left hand. I have not measured how often it is wrong, and it is not in the full pick sequence yet.</dd></div>
+  </dl>
   <figure>
-    <img class="plain" src="../images/cell.webp" width="1440" height="1200" loading="lazy"
-         alt="A G1 humanoid at a table reaches for a small part. An orange outline shows where its camera sees the part, about two centimetres from where it really is, so a finger comes down on top of it.">
-    <figcaption><b>Figure 3.</b> What a small camera mount error does to a grasp. Orange is where the robot believes the part is. An illustration with the public G1 model, not project data. <a href="../3d.html#cell">Try it in the 3D demo</a></figcaption>
+    <svg class="plain" viewBox="0 0 640 132" role="img" aria-label="A scale of how far the fingers have closed. At the left they are open, at the right they have closed on nothing. A held part stops them in between.">
+      <rect class="band" x="250" y="42" width="150" height="28" rx="4" />
+      <line class="strong" x1="40" y1="56" x2="600" y2="56" />
+      <line class="strong" x1="40" y1="44" x2="40" y2="68" /><line class="strong" x1="600" y1="44" x2="600" y2="68" />
+      <line class="thin" x1="412" y1="28" x2="520" y2="28" /><path class="thin" d="M513 23 l8 5 l-8 5" />
+      <text x="40" y="96">open</text>
+      <text x="325" y="96" text-anchor="middle">part held</text>
+      <text x="600" y="96" text-anchor="end">hand empty</text>
+      <text x="466" y="18" text-anchor="middle" class="small">slipping</text>
+    </svg>
+    <figcaption><b>Figure 3.</b> The idea of the grasp check, not to scale. A part stops the fingers before they reach the position of an empty closed hand. If it slips, they close further.</figcaption>
   </figure>
-  <h3>A shared table frame</h3>
-  <p>AprilTags on the table define a coordinate frame, so that positions on the table can be given relative to it.</p>
-  <h3>Simulation studies</h3>
-  <p>In Isaac&nbsp;Lab <a class="cite" href="#ref-4">[4]</a> I studied three steps of the task:</p>
+  <h3 id="head-camera">The head camera and the robot model disagree</h3>
+  <dl class="part">
+    <div><dt>Problem</dt><dd>The hand pose predicted from the joint angles and the robot model did not match what the head camera saw. A pick that relies on the camera inherits this error.</dd></div>
+    <div><dt>What I did</dt><dd>I compared the prediction with a FoundationPose estimate from the real camera, fitted one rigid correction over several recordings, and tested it on recordings left out of the fit. A null test in simulation, where the truth is known, showed that the method adds little error itself.</dd></div>
+    <div><dt>Result</dt><dd>The largest component was an offset between the camera’s depth and colour sensors that the robot model leaves out. The fitted correction reduced the mismatch on the held-out recordings.</dd></div>
+    <div><dt>Limits</dt><dd>The method cannot tell a camera mount error from a shoulder mount error. The pose estimator is its only reference, and one axis varied a lot between recordings. The correction is not in the robot model yet.</dd></div>
+  </dl>
+  <h3 id="table-frame">A table frame from several AprilTags</h3>
+  <dl class="part">
+    <div><dt>Problem</dt><dd>The robot needs a correct table frame even when it sees only one tag. The tags <a class="cite" href="#ref-3">[3]</a> were placed by hand, so their layout had to be measured.</dd></div>
+    <div><dt>What I did</dt><dd>My tool links tags that are seen together in a pose graph, then refines all tag and camera poses in a bundle adjustment. In the first real run one tag came out flipped (Figure&nbsp;4), and the reprojection error did not show it. The cause was too little change in viewing direction. I fixed it by choosing, for each tag, the pose that agrees with the most reliable tag.</dd></div>
+    <div><dt>Result</dt><dd>It runs on real images from the robot’s head cameras. After the fix, two halves of the data agree far better than before. A live viewer and a teammate’s ROS node use the frame.</dd></div>
+    <div><dt>Limits</dt><dd>The pick does not use the frame yet. The accuracy per tag is checked only on synthetic data. The basic tag detector was a teammate’s.</dd></div>
+  </dl>
+  <figure>
+    <svg class="plain" viewBox="0 0 640 236" role="img" aria-label="Side view. A camera on the left looks at a flat tag on the right. The tag can be tilted one way or the other, and both poses put its corners at almost the same place in the image.">
+      <g>
+        <line class="ray" x1="50.0" y1="112.0" x2="452.8" y2="60.8" /><line class="ray" x1="50.0" y1="112.0" x2="507.2" y2="163.2" /><line class="ray" x1="50.0" y1="112.0" x2="507.2" y2="60.8" /><line class="ray" x1="50.0" y1="112.0" x2="452.8" y2="163.2" />
+        <line class="thin" x1="170.0" y1="50.0" x2="170.0" y2="174.0" />
+        <line class="strong" x1="452.8" y1="60.8" x2="507.2" y2="163.2" /><line class="other" x1="507.2" y1="60.8" x2="452.8" y2="163.2" />
+        <circle class="dot" cx="50" cy="112" r="5" />
+        <circle class="dot" cx="170" cy="96.7" r="3" /><circle class="dot" cx="170" cy="125.4" r="3" />
+        <circle class="dot alt" cx="170" cy="98.6" r="3" /><circle class="dot alt" cx="170" cy="127.3" r="3" />
+      </g>
+      <text x="50" y="140" text-anchor="middle">camera</text>
+      <text x="170" y="196" text-anchor="middle">image</text>
+      <text x="434" y="30" text-anchor="end">real tilt</text>
+      <text x="526" y="30" class="alt">flipped tilt</text>
+      <text x="480" y="212" text-anchor="middle">tag, seen from the side</text>
+    </svg>
+    <figcaption><b>Figure 4.</b> Why a tag can flip. Both tilts put the corners at almost the same place in the image, so a low reprojection error does not prove that the pose is right.</figcaption>
+  </figure>
+  <h3 id="arm-execution">Guarded arm execution on the real robot</h3>
+  <dl class="part">
+    <div><dt>Problem</dt><dd>Planned motions have to run on the real arms without endangering people or the robot, while the manufacturer’s controller keeps it balanced.</dd></div>
+    <div><dt>What I did</dt><dd>I wrote a tool that plans from the measured joints and sends arm and waist targets at a fixed rate. It moves only when armed, refuses plans that are too fast, and limits steps and torques. Watchdogs abort on old robot state, tracking error, motor temperature or body tilt; the arm then slows down and holds. The operator can choose joint-space impedance modes: stiff hold, hand-guide, where a person can move the arm, and damp, where it sinks slowly.</dd></div>
+    <div><dt>Result</dt><dd>An arm raise, the hand-guide mode and an arm raise driven live by cuRobo’s model predictive control (MPC) ran on the real robot in free space.</dd></div>
+    <div><dt>Limits</dt><dd>The damp mode, the refusal to release and the abort path were tested only offline or in a dry run. The modes do not measure or control contact force. The low-level messages and the gain values come from a teammate’s earlier tool.</dd></div>
+  </dl>
+
+  <h2>Other parts</h2>
+  <h3>How accurate is FoundationPose?</h3>
+  <p>
+    I wrote the evaluation against AprilTag ground truth. The median relative position error was 1.7&nbsp;mm on a bench
+    recording. The alignment was fitted on the same data that it scores, and the ground truth itself is not more consistent
+    than this error. The tag rig was joint work with a teammate, who wrote the first detection scripts.
+  </p>
+  <h3>MPC on a balancing robot</h3>
+  <p>
+    A standing robot leans when its arms move, so a plan made before the motion misses. In simulation, with an existing
+    balance policy, I gave cuRobo’s MPC the measured pelvis, waist and leg positions at every solve. The pick worked while the
+    simulator waited for each solve. With realistic timing, most runs failed.
+  </p>
+  <h3>Live camera client</h3>
+  <p>
+    FoundationPose needs more GPU memory than the robot’s computer has. My client receives colour and depth images on a
+    workstation over ZeroMQ and keeps only the newest. Tracking kept up with the head camera’s frame rate. I did not write
+    the sending side.
+  </p>
+  <h3>Grasping and placing in simulation</h3>
+  <p>
+    In Isaac&nbsp;Lab <a class="cite" href="#ref-4">[4]</a> I extended a teammate’s planner script with a collision world, a
+    grasp pose, a check after every phase, and placing. With a fixed base, the pick and the placement into one tested slot
+    work. The placement used the simulator’s true poses and a slightly enlarged slot.
+  </p>
+
+  <h2>What did not work</h2>
   <ul>
-    <li>how deep the hand should grasp the part,</li>
-    <li>placing the part into a tray slot,</li>
-    <li>picking while the robot balances on its own legs.</li>
+    <li>Tactile sensors as proof of a grasp.</li>
+    <li>Reprojection error as a check for flipped tags.</li>
+    <li>MPC on a balancing robot with realistic timing.</li>
+    <li>The simulated grasp at higher speed.</li>
   </ul>
 
   <h2>Results</h2>
   <table>
-    <caption><b>Table 1.</b> Measured errors.</caption>
-    <thead><tr><th scope="col">Quantity</th><th scope="col">Result</th></tr></thead>
+    <caption><b>Table 1.</b> What has run where.</caption>
+    <thead><tr><th scope="col">Part</th><th scope="col">Where</th><th scope="col">Result</th></tr></thead>
     <tbody>
-      <tr><th scope="row">FoundationPose against AprilTag ground truth, 54&nbsp;mm part</th><td>1.7&nbsp;mm median position error</td></tr>
-      <tr><th scope="row">Predicted hand position, traced to the head camera’s mount</th><td>1&ndash;2&nbsp;cm error</td></tr>
+      <tr><th scope="row">Grasp check</th><td>Real robot hand, one part</td><td>Separates a held part from an empty hand</td></tr>
+      <tr><th scope="row">Camera correction</th><td>Real robot recordings</td><td>Smaller mismatch on held-out recordings, not applied yet</td></tr>
+      <tr><th scope="row">Table frame</th><td>Real robot images</td><td>Flipped tag fixed, not used by the pick yet</td></tr>
+      <tr><th scope="row">Arm moves in free space</th><td>Real robot</td><td>Arm raise, hand-guide mode and MPC arm raise ran</td></tr>
+      <tr><th scope="row">Live tracking</th><td>Real robot camera</td><td>Kept up with the camera’s frame rate</td></tr>
+      <tr><th scope="row">FoundationPose against AprilTags</th><td>Real camera, one bench recording</td><td>1.7&nbsp;mm median relative position error, alignment fitted on the same data</td></tr>
+      <tr><th scope="row">Pick and place, fixed base</th><td>Simulation</td><td>Works for one tested slot</td></tr>
+      <tr><th scope="row">Pick on a balancing robot</th><td>Simulation, single runs</td><td>Most runs failed with realistic timing</td></tr>
+      <tr><th scope="row">Full pick at the table</th><td>Real robot</td><td>Not run yet</td></tr>
     </tbody>
   </table>
+  <p class="note">An AI coding assistant wrote much of the code.</p>
 
   <h2>References</h2>
   <ol class="refs">
@@ -127,9 +205,7 @@
 </nav>
 
 <footer>
-  <p>
-    Figure 3: Unitree G1 model from <a href="https://github.com/google-deepmind/mujoco_menagerie">MuJoCo Menagerie</a> (BSD-3-Clause).
-  </p>
+  <p>Figure 1 is a frame from the project’s simulation.</p>
 </footer>
 
 </body>

@@ -1,8 +1,8 @@
-// Page glue of the 3D view: loads the robot and runs each scene only while it is on screen.
+// Page glue of the game: loads the robot and runs the scene only while it is on screen.
 
 import { loadModel } from './robot.js';
 import { Hero } from './hero.js';
-import { Cell } from './cell.js';
+import { Game } from './game.js';
 import { motion } from './videos.js';
 
 const $ = s => document.querySelector(s);
@@ -10,10 +10,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Run a scene's step and draw while its canvas is visible. When frames take too long, draw fewer pixels. If that does
 // not help, the limit is elsewhere, for example a phone saving power: go back to full resolution. Where nothing helps,
-// `quit` returns to the still image, and the other 3D scene does not even start.
-let weak = false;
-
+// `quit` returns to the still image.
 function play(scene, canvas, after, quit) {
+  let weak = false;
   let visible = false;
   let running = false;
   let last = 0;
@@ -84,7 +83,7 @@ function play(scene, canvas, after, quit) {
   document.addEventListener('visibilitychange', start);
 }
 
-// ---------- opening scene ----------
+// ---------- the robot and the game ----------
 
 function hero(model) {
   const root = $('.hero');
@@ -101,9 +100,9 @@ function hero(model) {
   let texts = [];
   const fit = () => {
     const metres = canvas.clientWidth / ((canvas.clientHeight * scene.frame.fill) / 1.33);
-    scene.range = innerWidth <= 860 ? 0 : Math.max(0, Math.min(1.1, metres / 2 - 0.95));
+    scene.range = innerWidth <= 860 ? 0 : Math.max(0, Math.min(1.1, metres / 2 - 1));
     const { left, top } = canvas.getBoundingClientRect();
-    texts = [...root.querySelectorAll('p, #demo')]
+    texts = [...root.querySelectorAll('p, .demo, .view')]
       .map(e => e.getBoundingClientRect())
       .map(b => ({
         left: b.left - left - 8,
@@ -123,7 +122,7 @@ function hero(model) {
   };
   root.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' && !calm.matches) {
-      if (e.target.closest('a, label, .demo, .bar, .view')) scene.point();
+      if (e.target.closest('a, label, .demo, .view')) scene.point();
       else at(e);
     }
   });
@@ -132,7 +131,7 @@ function hero(model) {
     if (e.target !== handle) {
       at(e);
       clearTimeout(release);
-      if (matchMedia('(hover: none)').matches) release = setTimeout(() => scene.point(), 4000);
+      if (matchMedia('(hover: none)').matches && !game.on) release = setTimeout(() => scene.point(), 4000);
     }
   });
   handle.addEventListener('pointerdown', e => {
@@ -157,10 +156,77 @@ function hero(model) {
     root.classList.toggle('debug', debug.checked);
   });
 
+  // The game. Its clock is the scene's, so it stops while the page is hidden.
+  const free = (u, v, r) => {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const [x, y, k] = [u * w, v * h, r * h + 6];
+    if (x < k || x > w - k || y < k || y > h - k) return false;
+    return !texts.some(b => x + k > b.left && x - k < b.right && y + k > b.top && y - k < b.bottom);
+  };
+  const game = (scene.game = new Game(scene, free));
+  const ring = $('.ring');
+  const fill = $('.ring .fill');
+  const start = $('#play');
+  const says = $('#says');
+  const score = { rings: $('#g-rings'), left: $('#g-left'), best: $('#g-best') };
+  const KEY = 'ring-best';
+  let best = 0;
+  try {
+    best = +localStorage.getItem(KEY) || 0;
+  } catch {} // storage can be switched off
+  score.best.textContent = best;
+  const rest = () => {
+    root.classList.remove('playing');
+    start.textContent = 'Play again';
+  };
+  start.addEventListener('click', () => {
+    if (game.on) {
+      game.stop();
+      says.textContent = 'Stopped.';
+      rest();
+      return;
+    }
+    fit();
+    if (innerWidth <= 860) stage.scrollIntoView({ block: 'start' });
+    clearTimeout(release);
+    game.start();
+    root.classList.add('playing');
+    start.textContent = 'Stop';
+    says.textContent = '';
+    handle.focus({ preventScroll: true }); // so that the arrow keys work at once
+  });
+  const advance = () => {
+    const event = game.step();
+    if (event === 'end') {
+      const record = game.score > best;
+      if (record) {
+        best = game.score;
+        try {
+          localStorage.setItem(KEY, best);
+        } catch {}
+      }
+      says.textContent = `Time is up: ${game.score} ${game.score === 1 ? 'ring' : 'rings'}.${record ? ' A new best.' : ''}`;
+      rest();
+    }
+    if (game.ring?.r) {
+      const { u, v, r } = game.ring;
+      const size = 2 * r * canvas.clientHeight;
+      ring.style.width = ring.style.height = `${size}px`;
+      ring.style.transform = `translate(${u * canvas.clientWidth - size / 2}px, ${v * canvas.clientHeight - size / 2}px)`;
+      fill.style.strokeDashoffset = 1 - game.fill;
+    }
+    const left = Math.ceil(game.left);
+    if (+score.left.textContent !== left) score.left.textContent = left;
+    if (+score.rings.textContent !== game.score) score.rings.textContent = game.score;
+    if (+score.best.textContent !== best) score.best.textContent = best;
+  };
+
   const out = { error: $('#n-error'), margin: $('#n-margin'), ms: $('#n-ms') };
   const tags = scene.names().map(() => names.appendChild(document.createElement('span')));
   let next = 0;
   const show = s => {
+    advance();
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     const [u, v] = s.cam.project(s.box.p);
@@ -183,45 +249,11 @@ function hero(model) {
     if (!root.classList.contains('live')) root.classList.add('live');
   };
   play(scene, canvas, show, () => {
-    root.classList.remove('live', 'debug');
+    root.classList.remove('live', 'debug', 'playing');
     handle.hidden = panel.hidden = true;
+    $('#sorry').hidden = false;
   });
   handle.hidden = panel.hidden = false;
-  return scene;
-}
-
-// ---------- camera mount figure ----------
-
-function cell(model) {
-  const root = $('#cell');
-  const canvas = $('#cell canvas');
-  const slider = $('#mount');
-  const out = $('#mount-out');
-  const says = $('#mount-says');
-  const panel = $('.cell-panel');
-  const scene = new Cell(canvas, $('#cell .loupe'), model, { calm: motion.paused });
-  const show = () => {
-    const e = Math.abs(slider.value) < 0.15 ? 0 : +slider.value;
-    const mm = Math.round(scene.offset(e) * 1000);
-    scene.error = e;
-    out.textContent = `${e.toFixed(1).replace('-', '\u2212')}\u00b0`;
-    const end = scene.reaches(e)
-      ? 'Close enough: the fingers centre it.'
-      : 'A finger comes down on top of the real one.';
-    says.innerHTML =
-      e === 0
-        ? 'The robot sees the part where it is, and picks it up.'
-        : `<i class="swatch" role="img" aria-label="The orange outline"></i> is where the robot sees the part,
-           <strong>${mm}&nbsp;mm</strong> off. ${end}`;
-  };
-  slider.addEventListener('input', show);
-  show();
-  const quit = () => {
-    root.classList.remove('live');
-    panel.hidden = true;
-  };
-  play(scene, canvas, () => root.classList.add('live'), quit);
-  panel.hidden = false;
   return scene;
 }
 
@@ -233,14 +265,11 @@ document.addEventListener('motion', () =>
     s.calm = motion.paused;
   })
 );
-// Each figure stands alone: if one cannot run here, its still image stays and the others carry on
-const model = loadModel('robot/g1.bin');
-for (const figure of [hero, cell]) {
-  try {
-    scenes.push(await figure(await model));
-  } catch (e) {
-    console.warn(`"${figure.name}" cannot run here, so the page shows its still.`, e);
-  }
+try {
+  scenes.push(hero(await loadModel('robot/g1.bin')));
+} catch (e) {
+  $('#sorry').hidden = false;
+  console.warn('The robot cannot run here, so the page shows its still.', e);
 }
 // For the browser's console and for automated checks
 window.READY = true;

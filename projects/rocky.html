@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rocky vs. the Chicken | Faizan Shaikh</title>
-  <meta name="description" content="A Unitree G1 humanoid learns to run up to a small walking robot duck, pick it up and hold it, in Isaac Lab.">
+  <meta name="description" content="An experiment in directing an AI coding agent: a simulated Unitree G1 humanoid runs up to a small robot duck, picks it up and holds it.">
   <link rel="canonical" href="https://faizanns.github.io/projects/rocky.html">
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Faizan Shaikh">
   <meta property="og:title" content="Rocky vs. the Chicken">
-  <meta property="og:description" content="A Unitree G1 humanoid learns to run up to a small walking robot duck, pick it up and hold it, in Isaac Lab.">
+  <meta property="og:description" content="An experiment in directing an AI coding agent: a simulated Unitree G1 humanoid runs up to a small robot duck, picks it up and holds it.">
   <meta property="og:url" content="https://faizanns.github.io/projects/rocky.html">
   <meta property="og:image" content="https://faizanns.github.io/media/rocky.jpg">
   <meta property="og:image:width" content="1280">
@@ -33,7 +33,7 @@
 
 <header class="title">
   <h1>Rocky vs. the Chicken</h1>
-  <p class="subtitle">A humanoid learns to catch a small robot duck</p>
+  <p class="subtitle">An experiment in directing an AI coding agent: a humanoid learns to catch a small robot duck</p>
   <p class="authors">Faizan Shaikh</p>
   <p class="status">Personal project. In progress.</p>
   <p class="built-on">Builds on <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">GEAR-SONIC</a>, <a href="https://github.com/pollen-robotics/microduck">Microduck</a> and <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a></p>
@@ -52,10 +52,12 @@
   <section class="abstract">
     <h2>Abstract</h2>
     <p>
-      In <em>Rocky&nbsp;II</em>, Rocky trains by chasing a chicken. Here a Unitree&nbsp;G1 humanoid learns to run up to
-      Pollen Robotics’ Microduck, a small walking robot duck, pick it up and hold it, in Isaac&nbsp;Lab <a class="cite" href="#ref-1">[1]</a>. NVIDIA’s
-      GEAR-SONIC controller <a class="cite" href="#ref-2">[2]</a> keeps the robot balanced; PPO <a class="cite" href="#ref-3">[3]</a> and DAgger <a class="cite" href="#ref-4">[4]</a> learn the grasp on top of it.
-      The long-term question: does learning to catch make it a better boxer?
+      This project is an experiment in directing an AI coding agent. Claude Code wrote the code and made the infographics.
+      I reviewed the videos and advised on what to change. The task comes from <em>Rocky&nbsp;II</em>, where Rocky trains by
+      chasing a chicken. Here a Unitree&nbsp;G1 humanoid runs up to Pollen Robotics’ Microduck, a small walking robot duck,
+      picks it up and holds it, in Isaac&nbsp;Lab <a class="cite" href="#ref-1">[1]</a>. NVIDIA’s GEAR-SONIC controller <a class="cite" href="#ref-2">[2]</a> keeps the robot
+      balanced; PPO <a class="cite" href="#ref-3">[3]</a> and DAgger <a class="cite" href="#ref-4">[4]</a> learn the grasp on top of it. The
+      long-term question: does learning to catch make it a better boxer?
     </p>
   </section>
 
@@ -69,6 +71,12 @@
     </div>
     <figcaption><b>Figure 2.</b> The four parts of a catch. The robot has to go straight from running into a deep reach without falling over.</figcaption>
   </figure>
+
+  <h2>Who did what</h2>
+  <ul>
+    <li><b>Claude Code</b> wrote the code and made the infographics.</li>
+    <li><b>I</b> reviewed the videos and advised on what to change.</li>
+  </ul>
 
   <h2>Approach</h2>
   <h3>Balance comes from a trained controller</h3>

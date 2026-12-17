@@ -45,7 +45,7 @@
 
 <nav class="view" aria-label="View">
   <a href="./" aria-current="page">Portfolio</a>
-  <a href="3d.html">3D demo</a>
+  <a href="3d.html">Vibe-coded game</a>
 </nav>
 
 <header class="intro">
@@ -55,7 +55,7 @@
     <p>
       I study Computer Science and AI at Technische Hochschule Ingolstadt. My bachelor’s thesis asks what reinforcement
       learning changes inside vision-language-action models. At Siemens in Munich I work on pick-and-place for a
-      Unitree&nbsp;G1 humanoid, and on the side I train humanoid policies in simulation.
+      Unitree&nbsp;G1 humanoid.
     </p>
     <p class="links">
       <a href="mailto:sheikhfaizan2002@gmail.com">Email</a>
@@ -100,15 +100,10 @@
         <h3><a href="projects/pick-and-place.html">Humanoid pick-and-place</a></h3>
         <p class="status">Team project, Siemens, Munich. In progress.</p>
         <p>
-          A Unitree&nbsp;G1 with Dex3-1 hands picks a motor cover from a table and places it into a parts tray, using
-          <a href="https://github.com/NVlabs/FoundationPose">FoundationPose</a> to find the part and
-          <a href="https://github.com/NVlabs/curobo">cuRobo</a> to plan the arm.
-        </p>
-        <p>
-          My parts: checking FoundationPose against AprilTag ground truth (1.7&nbsp;mm median position error on a
-          54&nbsp;mm part), tracing an error of <span class="nowrap">1&ndash;2&nbsp;cm</span> in the predicted hand position to the head camera’s
-          mount, a table coordinate frame from AprilTags, and Isaac&nbsp;Lab studies of grasp depth, placing the part into
-          a tray slot, and picking while the robot balances on its own legs.
+          A Unitree&nbsp;G1 finds a small part on a table, picks it up and places it in a tray. The full task runs in
+          simulation; on the real robot, perception, calibration, the grasp check and free-space arm moves have run so far.
+          I built the grasp check, a table frame calibrated from several AprilTags, the measurement of a mismatch between
+          the head camera and the robot model, and a guarded tool that runs planned arm motions on the robot.
         </p>
         <p class="page-link"><a href="projects/pick-and-place.html" aria-label="Project page: Humanoid pick-and-place">Project page</a></p>
       </div>
@@ -123,12 +118,16 @@
         <h3><a href="projects/rocky.html">Rocky vs. the Chicken</a></h3>
         <p class="status">Personal project. In progress.</p>
         <p>
-          In <em>Rocky&nbsp;II</em>, Rocky trains by chasing a chicken. Here a Unitree&nbsp;G1 humanoid learns to run up to
-          Pollen Robotics’ <a href="https://github.com/pollen-robotics/microduck">Microduck</a>, a small walking robot
-          duck, pick it up and hold it, in Isaac&nbsp;Lab. NVIDIA’s
-          <a href="https://github.com/NVlabs/GR00T-WholeBodyControl" class="nowrap">GEAR-SONIC</a> controller keeps the robot balanced;
-          PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch make it a better
-          boxer?
+          An experiment in directing an AI coding agent. Claude Code wrote the code and made the infographics. I reviewed
+          the videos and advised on what to change.
+        </p>
+        <p>
+          In <em>Rocky&nbsp;II</em>, Rocky trains by chasing a chicken. Here a simulated Unitree&nbsp;G1 runs up to Pollen
+          Robotics’ <a href="https://github.com/pollen-robotics/microduck">Microduck</a>, a small walking robot duck, picks
+          it up and holds it. NVIDIA’s
+          <a href="https://github.com/NVlabs/GR00T-WholeBodyControl" class="nowrap">GEAR-SONIC</a> controller keeps the robot
+          balanced; PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch make it a
+          better boxer?
         </p>
         <p class="page-link"><a href="projects/rocky.html" aria-label="Project page: Rocky vs. the Chicken">Project page</a></p>
       </div>
@@ -163,18 +162,19 @@
       </div>
       <div>
         <p>
-          Perception and manipulation for autonomous pick-and-place on the 29-DoF Unitree&nbsp;G1, in a team working
-          towards loco-manipulation. I integrated cuRobo motion planning with FoundationPose pose estimation into one
-          pipeline, including the camera-to-robot transform chain of a floating-base robot.
+          I wrote the initial plan for the team’s autonomous pick-and-place on a 29-DoF Unitree&nbsp;G1. I extended the
+          team’s cuRobo, FoundationPose and Isaac&nbsp;Lab pipeline with collision-aware grasping and placing, and built the
+          grasp check, the table calibration and the arm execution tool for the real robot
+          (<a href="projects/pick-and-place.html">see the project</a>).
         </p>
         <p>
-          Whole-body control with NVIDIA SONIC, and VR teleoperation from Meta Quest, Apple Vision Pro and Pico headsets.
-          My fix for recording demonstrations with a single head camera is
+          I deployed and tested VR teleoperation from Meta Quest, Apple Vision Pro and Pico headsets, and NVIDIA’s SONIC
+          controller, for collecting demonstration data. My fix for recording with a single head camera is
           <a href="https://github.com/unitreerobotics/xr_teleoperate/pull/260">merged into Unitree’s xr_teleoperate</a>.
         </p>
         <p>
-          Deployment on a Jetson Orin NX: camera drivers, streaming, and lower latency between robot, compute and operator.
-          I also presented the robot live at trade fairs.
+          I set up and debugged cameras and streaming on the robot’s Jetson Orin NX, including driver, boot and network
+          problems. I also presented the robot live at trade fairs.
         </p>
       </div>
     </article>
@@ -196,15 +196,7 @@
         <h3>opdi-Tex GmbH, Eresing</h3>
         <p class="status">Software Developer, Werkstudent<br>Oct 2024 &ndash; Jul 2025</p>
       </div>
-      <p>A new web interface for the company’s system in Svelte, developed independently.</p>
-    </article>
-
-    <article class="row">
-      <div>
-        <h3>LEVEL8, Munich</h3>
-        <p class="status">Back-end Web Developer, internship<br>May 2024 &ndash; Jul 2024</p>
-      </div>
-      <p>A learning platform based on Open edX, hosted on Azure with Docker.</p>
+      <p>A new web interface for the company’s scanner system in Svelte.</p>
     </article>
   </section>
 
@@ -217,8 +209,7 @@
         <p class="status">B.Sc. Computer Science and AI<br>Oct 2023 &ndash; Mar 2027</p>
       </div>
       <p>
-        Software engineering, machine learning, computer vision, human-computer interaction and natural language
-        processing.
+        Machine learning, computer vision, software engineering and human-computer interaction.
       </p>
     </article>
   </section>
@@ -226,9 +217,10 @@
   <section id="skills">
     <h2>Skills</h2>
     <dl>
-      <div class="row"><dt>Robotics</dt><dd>cuRobo, FoundationPose, Isaac Sim, Isaac Lab, MuJoCo, robosuite, RViz, ROS2 (basics), Jetson Orin NX, RealSense, ZED</dd></div>
-      <div class="row"><dt>Learning</dt><dd>PyTorch, GR00T N1.5, Hugging Face Transformers, sparse autoencoders, activation patching, CUDA, ONNX, Optuna</dd></div>
-      <div class="row"><dt>Software</dt><dd>Python, Java, JavaScript, SQL, Svelte, React, FastAPI, Flask, Docker, Linux, Azure, ZMQ, WebRTC</dd></div>
+      <div class="row"><dt>Robotics</dt><dd>Motion planning, MPC, 6DoF pose estimation, camera calibration, sim-to-real, cuRobo, FoundationPose, Isaac Sim, Isaac Lab, MuJoCo, ROS2 (basics), RViz</dd></div>
+      <div class="row"><dt>Hardware</dt><dd>Unitree G1, Dex3-1 hands, Jetson Orin NX, Intel RealSense, ZED, Meta Quest, Apple Vision Pro, Pico</dd></div>
+      <div class="row"><dt>Machine learning</dt><dd>PyTorch, vision-language-action models, GR00T N1.5, sparse autoencoders, activation patching, computer vision, OpenCV, ONNX, CUDA, Scikit-Learn, NumPy, SciPy, Pandas, Optuna</dd></div>
+      <div class="row"><dt>Software</dt><dd>Python, Java, JavaScript, SQL, Svelte, FastAPI, Linux, Docker, Git, ZeroMQ, WebRTC, pytest, Claude Code</dd></div>
       <div class="row"><dt>Languages</dt><dd>English (C1), German (B1)</dd></div>
     </dl>
   </section>

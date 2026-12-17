@@ -121,33 +121,6 @@ export function roundedBox(hx, hy, hz, r, slot, steps = 4) {
   return pack(pos, nrm, idx, slot);
 }
 
-// Turned part: a profile of [radius, height] points swept around z, with flat shading between the points
-export function turned(profile, slot, sides = 64) {
-  const pos = [];
-  const nrm = [];
-  const idx = [];
-  for (let i = 0; i < profile.length - 1; i++) {
-    const [r0, z0] = profile[i];
-    const [r1, z1] = profile[i + 1];
-    const l = Math.hypot(r1 - r0, z1 - z0);
-    const nr = (z1 - z0) / l;
-    const nz = (r0 - r1) / l;
-    const start = pos.length / 3;
-    for (let k = 0; k <= sides; k++) {
-      const a = (k / sides) * 2 * Math.PI;
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      pos.push(r0 * c, r0 * s, z0, r1 * c, r1 * s, z1);
-      nrm.push(nr * c, nr * s, nz, nr * c, nr * s, nz);
-    }
-    for (let k = 0; k < sides; k++) {
-      const a = start + k * 2;
-      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-    }
-  }
-  return pack(pos, nrm, idx, slot);
-}
-
 // ---------- renderer ----------
 
 const SHADOW = 2048; // shadow map size

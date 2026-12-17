@@ -1,4 +1,4 @@
-// The opening scene: a G1 stands between two words and reaches for the cube the visitor moves.
+// The scene: a G1 stands between two words and reaches for the cube the visitor moves.
 
 import { G1, CUBE } from './g1.js';
 import { Renderer, Lines, camera, roundedBox } from './render.js';

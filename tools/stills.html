@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <!-- Renders the still images of the 3D view from the live scenes, and the share images of both pages.
+  <!-- Renders the still image of the game page from the live scene, and the share images of both pages.
        Serve the repository (python3 -m http.server 8000), open /tools/stills.html in Chrome, click an image to save it. -->
   <head>
     <meta charset="utf-8" />
@@ -42,10 +42,8 @@
     <script type="module">
       import { loadModel } from '../js/robot.js';
       import { Hero } from '../js/hero.js';
-      import { Cell } from '../js/cell.js';
 
       const INK = '#0e1113';
-      const STUDIO = '#e3e6e8';
       const model = await loadModel('../robot/g1.bin');
 
       // ---------- helpers ----------
@@ -87,37 +85,7 @@
       hero.draw();
       await save('hero.webp', copy(stage), 'image/webp', 0.86);
 
-      // ---------- camera mount figure, with its magnifier ----------
-
-      const w = 1440;
-      const h = 1200;
-      const bench = board(w, h, 2);
-      const glass = board(w * 0.355, w * 0.355, 2);
-      const cell = new Cell(bench, glass, model);
-      cell.R.ratio = 2;
-      for (let i = 0; i < 2000 && cell.phase !== 'close'; i++) cell.step(1 / 60);
-      for (let i = 0; i < 24; i++) cell.step(1 / 60);
-      cell.draw();
-      const whole = copy(bench);
-      const g = whole.getContext('2d');
-      const r = glass.width / 2;
-      const y = h * 0.015 + r;
-      g.save();
-      g.beginPath();
-      g.arc(r, y, r, 0, 7);
-      g.clip();
-      g.fillStyle = STUDIO;
-      g.fillRect(0, 0, w, h);
-      g.drawImage(glass, 0, y - r);
-      g.restore();
-      g.beginPath();
-      g.arc(r, y, r - 1.5, 0, 7);
-      g.lineWidth = 3;
-      g.strokeStyle = INK;
-      g.stroke();
-      await save('cell.webp', whole, 'image/webp', 0.86);
-
-      // ---------- share image of the 3D view ----------
+      // ---------- share image of the game page ----------
 
       const TITLE = '900 condensed 203px "Hubot Sans"';
       const TEXT = '600 25px "Mona Sans"';

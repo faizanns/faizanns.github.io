@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Faizan Shaikh | 3D view</title>
-  <meta name="description" content="Faizan Shaikh works on humanoid manipulation, robot learning and the interpretability of robot policies. Computer Science and AI at THI Ingolstadt, robotics at Siemens in Munich.">
-  <link rel="canonical" href="https://faizanns.github.io/">
+  <title>Vibe-coded game | Faizan Shaikh</title>
+  <meta name="description" content="A small browser game with a Unitree G1 humanoid, vibe-coded for fun. Carry the cube into the rings while the robot holds on to it.">
+  <link rel="canonical" href="https://faizanns.github.io/3d.html">
   <meta name="theme-color" content="#e3e6e8">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Faizan Shaikh">
-  <meta property="og:title" content="Faizan Shaikh, 3D view">
-  <meta property="og:description" content="Humanoid manipulation, robot learning, and interpretability of robot policies.">
+  <meta property="og:title" content="Vibe-coded game with a humanoid robot">
+  <meta property="og:description" content="A small browser game with a Unitree G1 humanoid, vibe-coded for fun. Carry the cube into the rings while the robot holds on to it.">
   <meta property="og:url" content="https://faizanns.github.io/3d.html">
   <meta property="og:image" content="https://faizanns.github.io/images/og-3d.jpg">
   <meta property="og:image:width" content="1200">
@@ -26,6 +26,7 @@
   <link rel="preload" href="fonts/hubot-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="3d.css">
+  <link rel="modulepreload" href="js/game.js">
   <link rel="modulepreload" href="js/robot.js">
   <link rel="modulepreload" href="js/g1.js">
   <link rel="modulepreload" href="js/render.js">
@@ -35,242 +36,61 @@
 <body>
 
 <header class="hero" id="top">
-  <nav class="bar" aria-label="Main">
-    <span class="bar-in"><a href="#projects">Projects</a> <a href="#experience">Experience</a></span>
-    <span class="bar-out">
-      <a href="mailto:sheikhfaizan2002@gmail.com">Email</a>
-      <a href="https://github.com/faizanns">GitHub</a>
-      <a href="https://www.linkedin.com/in/faizan-ns/">LinkedIn</a>
-      <a href="cv.pdf">CV (PDF)</a>
-    </span>
-  </nav>
   <nav class="view" aria-label="View">
     <a href="./">Portfolio</a>
-    <a href="3d.html" aria-current="page">3D demo</a>
+    <a href="3d.html" aria-current="page">Vibe-coded game</a>
   </nav>
 
   <h1><span>Faizan</span> <span>Shaikh</span></h1>
 
   <div class="stage" id="stage">
-    <img class="still" src="images/hero.webp" width="900" height="1000" alt="" fetchpriority="high">
+    <img class="still" src="images/hero.webp" width="900" height="1000" alt="A white Unitree G1 humanoid holds an orange cube." fetchpriority="high">
     <canvas aria-hidden="true"></canvas>
+    <svg class="ring" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" /><circle class="fill" r="46" pathLength="1" transform="rotate(-90)" /></svg>
     <div class="names" aria-hidden="true"></div>
     <button class="handle" type="button" hidden aria-label="Orange cube. Drag it or use the arrow keys, and the robot reaches for it."></button>
   </div>
 
-  <p class="identity">Humanoid manipulation, robot learning, and interpretability of robot policies.</p>
+  <div class="disclaimer">
+    <p><strong>Vibe-coded, just for fun.</strong></p>
+    <p>
+      An AI coding assistant wrote this page from my instructions. The robot’s motion is calculated without physics, so
+      it does not show how a real G1 behaves. The game is not part of my work at Siemens or my thesis, and Unitree is not
+      involved. For my real projects, see the <a href="./">portfolio</a>.
+    </p>
+  </div>
 
+  <noscript><p class="demo">The game needs JavaScript.</p></noscript>
+  <p class="demo" id="sorry" hidden>The game cannot run in this browser. It needs WebGL 2 and a fast enough graphics chip.</p>
   <div class="demo" id="demo" hidden>
-    <p><strong>Move the cube.</strong> A whole-body solver in your browser finds all 29 joint angles and keeps the robot in balance. It is a Unitree G1, the humanoid I work with. Built with an AI coding assistant.</p>
+    <p><strong>Carry the cube into the rings.</strong> Move it with the mouse, a finger or the arrow keys. A ring only counts while the robot holds the cube, so do not go too fast.</p>
     <dl>
+      <div><dt>rings</dt><dd id="g-rings">0</dd></div>
+      <div><dt>seconds left</dt><dd id="g-left">45</dd></div>
+      <div><dt>your best</dt><dd id="g-best">0</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="play">Start</button>
+      <label class="switch"><input type="checkbox" role="switch" id="debug"> Debug view</label>
+    </div>
+    <p id="says" role="status"></p>
+    <dl class="numbers">
       <div><dt>hand to cube</dt><dd id="n-error"></dd></div>
       <div><dt>balance margin</dt><dd id="n-margin"></dd></div>
       <div><dt>per solve</dt><dd id="n-ms"></dd></div>
     </dl>
-    <label class="switch"><input type="checkbox" role="switch" id="debug"> Debug view</label>
   </div>
 </header>
 
-<main>
-
-  <section class="about wrap" aria-label="About">
-    <p>
-      I study Computer Science and AI at Technische Hochschule Ingolstadt. At Siemens in Munich I work on
-      <a href="#pick-and-place">pick-and-place for a Unitree G1 humanoid</a>, and on the side I
-      <a href="#rocky">train humanoid policies in simulation</a>. My bachelor’s thesis asks
-      <a href="#thesis">what reinforcement learning changes inside vision-language-action models</a>.
-    </p>
-    <img src="images/photo.jpg" width="600" height="600" loading="lazy" alt="Faizan Shaikh, smiling, in front of a house and leaves.">
-  </section>
-
-  <section class="pick" id="pick-and-place" aria-labelledby="h-pick">
-    <div class="wrap" id="projects">
-      <div class="pick-text">
-        <h2 id="h-pick">Humanoid <span class="nowrap">pick-and-place</span></h2>
-        <p class="status">Team project at Siemens, Munich. In progress.</p>
-        <p>
-          A Unitree G1 with Dex3-1 hands picks a motor cover from a table and places it into a parts tray.
-          <a href="https://github.com/NVlabs/FoundationPose">FoundationPose</a> finds the part,
-          <a href="https://github.com/NVlabs/curobo">cuRobo</a> plans the arm.
-        </p>
-        <h3>My parts</h3>
-        <ul>
-          <li>Checking FoundationPose against AprilTag ground truth: <strong>1.7&nbsp;mm median position error</strong> on a 54&nbsp;mm part.</li>
-          <li>Tracing an error of <strong>1&ndash;2&nbsp;cm in the predicted hand position</strong> to the head camera’s mount.</li>
-          <li>A table coordinate frame from AprilTags.</li>
-          <li>Isaac Lab studies of grasp depth, placing the part into a tray slot, and picking while the robot balances on its own legs.</li>
-        </ul>
-        <p class="page-link"><a href="projects/pick-and-place.html" aria-label="Project page: Humanoid pick-and-place">Project page</a></p>
-        <figure class="evidence">
-          <img src="media/pickplace.jpg" width="640" height="360" loading="lazy" alt="A simulated Unitree G1 hand closing around a small part on a table, with the coordinate axes of the grasp drawn over it.">
-          <figcaption>The hand closing on the part in simulation.</figcaption>
-        </figure>
-      </div>
-
-      <figure class="cell" id="cell">
-        <div class="cell-stage">
-          <img class="still" src="images/cell.webp" width="1200" height="1000" loading="lazy" alt="A G1 humanoid at a table reaches for a small part. An orange outline shows where its camera sees the part, about two centimetres from where it really is, so a finger comes down on top of it.">
-          <canvas aria-hidden="true"></canvas>
-          <canvas class="loupe" aria-hidden="true"></canvas>
-        </div>
-        <div class="cell-panel" hidden>
-          <label for="mount">Camera mount error</label>
-          <input type="range" id="mount" min="-3" max="3" step="0.1" value="2" aria-describedby="mount-says">
-          <output for="mount" id="mount-out">2.0°</output>
-          <p id="mount-says"></p>
-        </div>
-        <figcaption>
-          The camera sits in the robot’s head. If its mount is a degree or two off from what the robot assumes, the robot
-          sees every part in slightly the wrong place, and reaches there.
-          <small>An illustration with the public G1 model, not project data.</small>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="rocky" id="rocky" aria-labelledby="h-rocky">
-    <div class="sky">
-      <h2 id="h-rocky">Rocky vs. the&nbsp;Chicken</h2>
-      <video autoplay loop muted playsinline loading="lazy" width="1280" height="656" poster="media/rocky.jpg" data-rest="1100"
-             aria-label="A simulated Unitree G1 humanoid runs to a small robot duck, grabs it and lifts it.">
-        <source src="media/rocky.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="rocky-text wrap">
-      <p class="status">Personal project. In progress.</p>
-      <p>
-        In <em>Rocky&nbsp;II</em>, Rocky trains by chasing a chicken. Here a Unitree G1 humanoid learns to run up to
-        Pollen Robotics’ <a href="https://github.com/pollen-robotics/microduck">Microduck</a>, a small walking robot
-        duck, pick it up and hold it, in Isaac&nbsp;Lab.
-      </p>
-      <p>
-        NVIDIA’s <a href="https://github.com/NVlabs/GR00T-WholeBodyControl">GEAR-SONIC</a> controller keeps the robot
-        balanced; PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch make it a
-        better boxer?
-      </p>
-      <p class="page-link"><a href="projects/rocky.html" aria-label="Project page: Rocky vs. the Chicken">Project page</a></p>
-    </div>
-  </section>
-
-  <section class="thesis" id="thesis" aria-labelledby="h-thesis">
-    <div class="wrap">
-      <h2 id="h-thesis">What does reinforcement learning change inside a VLA&nbsp;policy?</h2>
-      <div class="thesis-text">
-        <p class="status">Bachelor thesis at THI Ingolstadt. In progress.</p>
-        <p>
-          Reinforcement learning can make a vision-language-action model succeed far more often, but it is not clear
-          what it changes inside the model. I compare NVIDIA’s GR00T&nbsp;N1.5 before and after PPO on the LIBERO-Spatial
-          benchmark, using checkpoints released by <a href="https://github.com/RLinf/RLinf">RLinf</a>: first how the two
-          models behave, then where they differ inside, with activation patching and sparse autoencoders.
-        </p>
-        <p class="page-link"><a href="projects/thesis.html" aria-label="Project page: What does reinforcement learning change inside a VLA policy?">Project page</a></p>
-      </div>
-
-      <figure class="runs">
-        <div class="pair"><span>Before RL</span><span>After RL</span></div>
-        <video autoplay loop muted playsinline loading="lazy" width="1032" height="512" poster="media/vla.jpg"
-               aria-label="Four tabletop tasks in simulation, run by the model before RL on the left and after RL on the right.">
-          <source src="media/vla.mp4" type="video/mp4">
-        </video>
-        <figcaption>The same four tasks for both models: pick up the black bowl, put it on the plate.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="scanner wrap" id="scanner" aria-labelledby="h-scanner">
-    <h2 id="h-scanner">Image classification on a live scanner</h2>
-    <div class="scanner-row">
-      <img src="media/scanner.jpg" width="1280" height="720" loading="lazy" alt="Sixteen round biscuits on the blue conveyor belt of a scanner, some whole, some cracked, broken or smeared with filling.">
-      <div>
-        <p class="status">opdi-Tex GmbH, Eresing. Internship, 2025.</p>
-        <p>
-          A system that sorts images from the company’s scanners into classes while the scanner runs. Its web interface
-          covers the whole path: collect and label images, train a model, and run it on live data.
-        </p>
-        <p>
-          My parts: the classification models, with over 99% accuracy on the company’s scanner data; the automated path
-          from dataset to deployment; real-time inference on NVIDIA GPUs; and the web interface in Svelte.
-        </p>
-        <p class="page-link"><a href="projects/scanner.html" aria-label="Project page: Image classification on a live scanner">Project page</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="experience wrap" id="experience" aria-labelledby="h-experience">
-    <h2 id="h-experience">Experience</h2>
-    <ol>
-      <li>
-        <p class="when">Jan 2026 &ndash; present</p>
-        <h3>Siemens AG, Munich</h3>
-        <p class="role">Werkstudent, Robotics and AI</p>
-        <div>
-          <p>Perception and manipulation for autonomous pick-and-place on the 29-DoF Unitree G1, in a team working towards loco-manipulation. I integrated cuRobo motion planning with FoundationPose pose estimation into one pipeline, including the camera-to-robot transform chain of a floating-base robot.</p>
-          <p>Whole-body control with NVIDIA SONIC, and VR teleoperation from Meta Quest, Apple Vision Pro and Pico headsets. My fix for recording demonstrations with a single head camera is <a href="https://github.com/unitreerobotics/xr_teleoperate/pull/260">merged into Unitree’s xr_teleoperate</a>.</p>
-          <p>Deployment on a Jetson Orin NX: camera drivers, streaming, and lower latency between robot, compute and operator. I also presented the robot live at trade fairs.</p>
-        </div>
-      </li>
-      <li>
-        <p class="when">Aug 2025 &ndash; Dec 2025</p>
-        <h3>opdi-Tex GmbH, Eresing</h3>
-        <p class="role">AI and Software Engineer, internship</p>
-        <div><p>Image classification on live scanner data (<a href="#scanner">see the project</a>). I benchmarked approaches for classification, segmentation and anomaly detection, deployed the system on customers’ embedded Linux devices, and tested new features in the field.</p></div>
-      </li>
-      <li>
-        <p class="when">Oct 2024 &ndash; Jul 2025</p>
-        <h3>opdi-Tex GmbH, Eresing</h3>
-        <p class="role">Software Developer, Werkstudent</p>
-        <div><p>A new web interface for the company’s system in Svelte, developed independently.</p></div>
-      </li>
-      <li>
-        <p class="when">May 2024 &ndash; Jul 2024</p>
-        <h3>LEVEL8, Munich</h3>
-        <p class="role">Back-end Web Developer, internship</p>
-        <div><p>A learning platform based on Open edX, hosted on Azure with Docker.</p></div>
-      </li>
-      <li>
-        <p class="when">Oct 2023 &ndash; Mar 2027</p>
-        <h3>Technische Hochschule Ingolstadt</h3>
-        <p class="role">B.Sc. Computer Science and Artificial Intelligence</p>
-        <div><p>Software engineering, machine learning, computer vision, human-computer interaction and natural language processing.</p></div>
-      </li>
-    </ol>
-
-    <dl class="tools">
-      <div><dt>Robotics</dt><dd>cuRobo, FoundationPose, Isaac Sim, Isaac Lab, MuJoCo, robosuite, RViz, ROS2 (basics), Jetson Orin NX, RealSense, ZED</dd></div>
-      <div><dt>Learning</dt><dd>PyTorch, GR00T N1.5, Hugging Face Transformers, sparse autoencoders, activation patching, CUDA, ONNX, Optuna</dd></div>
-      <div><dt>Software</dt><dd>Python, Java, JavaScript, SQL, Svelte, React, FastAPI, Flask, Docker, Linux, Azure, ZMQ, WebRTC</dd></div>
-      <div><dt>Languages</dt><dd>English (C1), German (B1)</dd></div>
-    </dl>
-  </section>
-
-</main>
-
-<footer class="foot">
-  <div class="wrap">
-    <a class="mail" href="mailto:sheikhfaizan2002@gmail.com">sheikhfaizan2002@gmail.com</a>
-    <p class="also">
-      <a href="https://github.com/faizanns">GitHub</a>
-      <a href="https://www.linkedin.com/in/faizan-ns/">LinkedIn</a>
-      <a href="cv.pdf">CV (PDF)</a>
-    </p>
-    <div class="credits">
-      <p>
-        Videos: Rocky vs. the Chicken uses the Microduck model by Pollen Robotics (CC BY-NC-SA), Unitree’s G1 model and
-        NVIDIA’s GEAR-SONIC; the run follows a motion from
-        <a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset">LAFAN1</a> by Ubisoft La Forge (CC BY-NC-ND
-        4.0). The thesis clip shows GR00T N1.5 (NVIDIA) checkpoints from RLinf on
-        <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>, played at 1.5&times; speed.
-      </p>
-      <p>
-        3D robot: Unitree G1 (<a href="robot/LICENSE.txt">BSD-3-Clause</a>) via
-        <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie</a>, with
-        a visor added. Markers: <a href="robot/LICENSE-apriltag.txt">AprilTag</a> 36h11 (BSD-2-Clause).
-        Type: Hubot Sans and Mona Sans (<a href="fonts/LICENSE.txt">OFL</a>). No cookies, no tracking, no libraries:
-        <a href="https://github.com/faizanns/faizanns.github.io">read the source</a>.
-      </p>
-      <button class="pause" type="button" id="pause" data-play="Play all motion" hidden>Pause all motion</button>
-    </div>
-  </div>
+<footer class="credits">
+  <p>
+    Robot: Unitree G1 (<a href="robot/LICENSE.txt">BSD-3-Clause</a>) via
+    <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1">MuJoCo Menagerie</a>, with
+    a visor added. Markers: <a href="robot/LICENSE-apriltag.txt">AprilTag</a> 36h11 (BSD-2-Clause).
+    Type: Hubot Sans and Mona Sans (<a href="fonts/LICENSE.txt">OFL</a>). No cookies, no tracking, no libraries:
+    <a href="https://github.com/faizanns/faizanns.github.io">read the source</a>. Your best score is stored only in this browser.
+  </p>
+  <button class="pause" type="button" id="pause" data-play="Play all motion" hidden>Pause all motion</button>
 </footer>
 
 </body>

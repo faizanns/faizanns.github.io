@@ -3,15 +3,15 @@
 The portfolio of Faizan Shaikh, in plain HTML, CSS and JavaScript modules: no framework, no libraries, no build step.
 What is in this repository is what the browser gets.
 
-There are two views of the same content, with a switch at the top of each:
+It has two parts, with a switch between them:
 
-- **Portfolio** (`index.html`, `style.css`): photo, short bio, one row per project, experience. The only script pauses the
-  clips while they are off screen.
-- **3D demo** (`3d.html`, `3d.css`): the projects around live robot scenes, built with an AI coding assistant.
+- **Portfolio** (`index.html`, `projects/`): photo, short bio, one row per project with a page of its own, experience. The
+  only script pauses the clips while they are off screen.
+- **Vibe-coded game** (`3d.html`): a humanoid robot carries a cube into rings. An AI coding assistant wrote it, for fun.
 
-![3D view: a Unitree G1 humanoid between the words Faizan and Shaikh, holding an orange cube with an AprilTag](images/og-3d.jpg)
+![The game: a Unitree G1 humanoid between the words Faizan and Shaikh, holding an orange cube with an AprilTag](images/og-3d.jpg)
 
-## What runs in the 3D view
+## What runs in the game
 
 **The robot that follows your cursor** (`js/hero.js`, `js/g1.js`, `js/robot.js`). A whole-body inverse kinematics solver
 for the Unitree G1. The unknowns are the floating base and all 29 joints, 35 in total. Weighted goals keep the feet
@@ -24,21 +24,21 @@ no contact forces and no physics engine. "Debug view" shows the joint frames, th
 in one call. Soft shadows widen with distance, occlusion comes from baked values plus spheres that follow the limbs, and
 the AprilTags are real ones: point a detector at your screen.
 
-**The camera mount figure** (`js/cell.js`). What a degree of error in a camera's mount does to a grasp. The geometry is
-the public G1 model, with the head camera where Unitree's URDF puts it. It contains no project data.
+**The game** (`js/game.js`). Rings appear around the robot for 45 seconds. A ring counts when the cube is inside and the
+robot holds it; the hand only closes around a cube that does not move too fast. After five rings they start to drift.
 
-Without JavaScript, without WebGL, or on a computer that is too slow for it, the 3D view shows still images instead. It
+Without JavaScript, without WebGL, or on a computer that is too slow for it, the page shows a still image instead. It
 respects "reduce motion", works with keyboard and touch, and sends no request to any other server.
 
 ## Files
 
 ```
 index.html, style.css    the portfolio page
-3d.html, 3d.css          the 3D view
+3d.html, 3d.css          the game page
 404.html                 for addresses that do not exist
 projects/, project.css   one page per project, in the form of a paper's project page; they also load style.css
 js/videos.js             plays and pauses the clips, on every page
-js/                      everything else belongs to the 3D view; 3d.js starts the scenes
+js/                      everything else belongs to the game; 3d.js starts it
 robot/g1.bin             the G1 with Dex3-1 hands, 460 KB; written by tools/build_robot.mjs
 fonts/                   Hubot Sans and Mona Sans
 media/, images/          clips, posters and stills
@@ -62,7 +62,7 @@ npm install meshoptimizer        # in any folder outside this one
 node path/to/tools/build_robot.mjs path/to/mujoco_menagerie/unitree_g1 path/to/robot/g1.bin
 ```
 
-The still images of the 3D view and the share images of both views: preview the site, open `/tools/stills.html` in
+The still image of the game and the share images of both parts: preview the site, open `/tools/stills.html` in
 Chrome and click the images to save them. Do this after every change to how the robot looks or stands.
 
 The clips (needs ffmpeg and Pillow, and the original recordings):

@@ -1,4 +1,4 @@
-/* The standard page: light, one typeface, one row per project. The 3D view has its own stylesheet, 3d.css. */
+/* The standard page: light, one typeface, one row per project. The game page has its own stylesheet, 3d.css. */
 
 @font-face {
   font-family: 'Mona Sans';
@@ -105,7 +105,7 @@ video {
   background: var(--soft);
 }
 
-/* ---------- Switch between this page and the 3D view ---------- */
+/* ---------- Switch between this page and the game ---------- */
 
 .view {
   position: absolute;

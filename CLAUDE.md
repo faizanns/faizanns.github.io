@@ -1,25 +1,24 @@
 # CLAUDE.md
 
-Faizan Shaikh's portfolio, a static GitHub Pages site with two views of the same content: the standard page
-(`index.html`, `style.css`) and the 3D view (`3d.html`, `3d.css`, most of `js/`). Read `HANDOFF.md` first for the current
-state and open items. `README.md` has the file layout, the generated files and the media rules.
+Faizan Shaikh's portfolio, a static GitHub Pages site: the portfolio (`index.html`, `style.css`), one page per project
+(`projects/`, `project.css`) and a small robot game (`3d.html`, `3d.css`, most of `js/`). Read `HANDOFF.md` first for the
+current state and open items. `README.md` has the file layout, the generated files and the media rules.
 
 **This repo is public, on every branch.** Anything committed here, including these notes, can be read by anyone.
 
 ## Site rules
 
-Both views:
+All pages:
 
 - No framework, no library, no build step, no request to another server. Everything the pages load is in this repo.
-- The texts exist twice. After a change to the facts, dates or wording in one view, change the other view too.
-- The switch at the top links the two views: "Portfolio" (the standard page, the default) and "3D demo". The owner wants
-  it said openly that the 3D view was built with an AI coding assistant. Keep that sentence in its opening text.
-- Respect "reduce motion" and keep the pause button. No skill bars, counters, "coming soon" sections or GIFs.
+- The facts exist twice, in short on the portfolio and in full on the project page. Change both together.
+- The switch at the top links the portfolio (the default) and the "Vibe-coded game". The owner wants that label and the
+  disclaimer on the game page, to be honest about how it was made. Keep both.
+- Respect "reduce motion" and keep the pause button. No skill bars, animated counters, "coming soon" sections or GIFs.
 - Keep the Open Graph tags and favicon working. `og:image` needs an absolute URL.
 - Keep the credits in the footer. Do not add a "layout after ..." line; the owner had it removed.
 
-Standard page: it should look like a researcher's homepage. The owner found the 3D view not professional enough as the
-default.
+Portfolio: it should look like a researcher's homepage.
 
 - White, lots of whitespace, one typeface (Mona Sans), works on mobile. No 3D, no effects, nothing from `3d.css`.
 - One row per project: looping clip or still on the left, title, status line and short text on the right. The title and
@@ -32,12 +31,13 @@ Project pages (`projects/`, `project.css`): they should look like the project pa
 - The content rules below apply here too. A page without results says so in one sentence.
 - References: only papers of things the project uses. Check title, authors and year at the source before adding one.
 
-3D view:
+Game (`3d.html`, `js/game.js`):
 
-- It must stay complete without JavaScript and without WebGL: every scene has a still image under it. After a change to
-  how the robot looks or stands, render the stills again (`tools/stills.html`).
-- Orange (`--orange`) marks what a visitor can move or switch. Do not use it for decoration.
-- Everything that can be dragged also works with the arrow keys.
+- Only the robot game, the disclaimer and the credits. No portfolio content; the owner had it removed.
+- Without JavaScript or WebGL it shows a still image. After a change to how the robot looks or stands, render the stills
+  again (`tools/stills.html`).
+- Orange (`--orange`) marks what a visitor can move or press. The rings are the goal, so they are not orange.
+- It has to work with mouse, touch and arrow keys.
 
 ## Content rules
 
@@ -45,8 +45,11 @@ Project pages (`projects/`, `project.css`): they should look like the project pa
 - No toy models or demonstrations of the thesis method. The owner had one removed as not relevant.
 - Write only what a source supports (the CV, or a project repo). Do not guess biography, results or links.
 - Claim only the owner's own work. Check with `git log --follow`: plain `git log` on a moved file shows who moved it.
-- Siemens: stay within what the page and CV already say unless the owner confirms more is cleared. No colleague
-  names, internal documents, sites or dates. The camera mount figure uses public geometry only; keep it that way.
+- Siemens: stay within what the page already says unless the owner confirms more is cleared. No colleague names, internal
+  documents, sites or dates, and no new measurements. Say what ran in simulation and what ran on the real robot.
+- Siemens, who did what: a teammate made the first cuRobo and FoundationPose integration, the owner extended it. SONIC was
+  deployed and tested, not developed. The camera mismatch is not attributed to the camera mount. The operator modes are
+  joint-space impedance, not force control or Cartesian impedance.
 - Never publish the owner's phone number or street address. `cv.pdf` is a redacted copy (see `HANDOFF.md`).
 - Before publishing a photo or video, look at it for other people, screens and confidential items.
 - Short, plain wording. The owner prefers a short bio.
@@ -60,7 +63,7 @@ Project pages (`projects/`, `project.css`): they should look like the project pa
 
 ## Working
 
-- Preview with `python3 -m http.server 8000`, then check every link and look at both views at about 1280 px and 390 px
+- Preview with `python3 -m http.server 8000`, then check every link and look at every page at about 1280 px and 390 px
   wide. LinkedIn answers scripts with status 999, so the owner has to check that link.
 - Code style: Prettier, 120 columns, single quotes.
 - `dev` is the published branch: every push to it goes live at faizanns.github.io within minutes.

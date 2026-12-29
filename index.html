@@ -17,6 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Faizan Shaikh. Robot learning, humanoid manipulation, and interpretability of robot policies.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f6f2">
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -89,16 +90,40 @@
     </article>
 
     <article class="row" id="pick-and-place">
-      <img src="media/pickplace.jpg" width="640" height="360" loading="lazy"
-           alt="A simulated Unitree G1 hand closing around a small part on a table, with the coordinate axes of the grasp drawn over it.">
+      <video autoplay loop muted playsinline loading="lazy" width="1280" height="720" poster="media/pickplace-teaser.jpg"
+             aria-label="A simulated Unitree G1 lifts a small part from a table and places it in a slot of a tray.">
+        <source src="media/pickplace-teaser.mp4" type="video/mp4">
+      </video>
       <div>
         <h3>Humanoid pick-and-place</h3>
         <p class="status">Team project, Siemens, Munich. In progress.</p>
         <p>
-          A Unitree&nbsp;G1 finds a small part on a table, picks it up and places it in a tray. The full task runs in
-          simulation; on the real robot, perception, calibration, the grasp check and free-space arm moves have run so far.
-          I built the grasp check, a table frame calibrated from several AprilTags, the measurement of a mismatch between
-          the head camera and the robot model, and a guarded tool that runs planned arm motions on the robot.
+          A Unitree&nbsp;G1 finds a small part on a table, picks it up and places it in a slot of a tray. The full task
+          runs in simulation, and the first picks on the real robot have run. I wrote the team’s initial plan, extended its
+          pipeline with grasping and placing, and built the grasp check, the table and part localisation, and the software
+          that moves the real robot’s arm along a planned path and stops it if a safety check fails.
+        </p>
+      </div>
+    </article>
+
+    <article class="row" id="teleoperation">
+      <video autoplay loop muted playsinline loading="lazy" width="1280" height="720" poster="media/teleop.jpg"
+             aria-label="A person in a VR headset raises and spreads both arms, then lunges; a Unitree G1 alongside makes the same moves.">
+        <source src="media/teleop.mp4" type="video/mp4">
+      </video>
+      <div>
+        <h3>Whole-body teleoperation</h3>
+        <p class="status">Siemens, Munich.</p>
+        <p>
+          A Unitree&nbsp;G1 follows the operator’s whole body, tracked by a Pico headset, two controllers and ankle
+          trackers. The controller is NVIDIA’s
+          <a href="https://github.com/NVlabs/GR00T-WholeBodyControl" class="nowrap">GEAR-SONIC</a>; I deployed it on the
+          robot and tested it. In the clip, I am the operator.
+        </p>
+        <p>
+          I also set up VR teleoperation with Meta Quest, Apple Vision Pro and Pico headsets through Unitree’s
+          xr_teleoperate, where my fix for recording with a single head camera is
+          <a href="https://github.com/unitreerobotics/xr_teleoperate/pull/260">merged</a>.
         </p>
       </div>
     </article>
@@ -155,9 +180,9 @@
       <div>
         <p>
           I wrote the initial plan for the team’s autonomous pick-and-place on a 29-DoF Unitree&nbsp;G1. I extended the
-          team’s cuRobo, FoundationPose and Isaac&nbsp;Lab pipeline with collision-aware grasping and placing, and built the
-          grasp check, the table calibration and the arm execution tool for the real robot
-          (<a href="#pick-and-place">see the project</a>).
+          team’s cuRobo, FoundationPose and Isaac&nbsp;Lab pipeline with collision-aware grasping and placing. For the real
+          robot I built the grasp check, the table calibration, the software that runs planned arm motions with safety
+          checks, and the table and part localisation for its first picks (<a href="#pick-and-place">see the project</a>).
         </p>
         <p>
           I deployed and tested VR teleoperation from Meta Quest, Apple Vision Pro and Pico headsets, and NVIDIA’s SONIC
@@ -166,7 +191,8 @@
         </p>
         <p>
           I set up and debugged cameras and streaming on the robot’s Jetson Orin NX, including driver, boot and network
-          problems. I also presented the robot live at trade fairs.
+          problems. I also presented the robot live at trade fairs and visited factories to find uses for humanoid
+          manipulation.
         </p>
       </div>
     </article>
@@ -224,6 +250,7 @@
     Videos: Rocky vs. the Chicken uses the Microduck model by Pollen Robotics (CC BY-NC-SA), Unitree’s G1 model and NVIDIA’s
     GEAR-SONIC; the run follows a motion from
     <a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset">LAFAN1</a> by Ubisoft La Forge (CC BY-NC-ND 4.0).
+    The teleoperation clip shows NVIDIA’s GEAR-SONIC controller on a Unitree G1, in real time.
     The thesis clip shows GR00T N1.5 (NVIDIA) checkpoints from RLinf on
     <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>, played at 1.5&times; speed.
   </p>

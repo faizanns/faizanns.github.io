@@ -38,6 +38,26 @@ for (const v of videos) {
   watch.observe(v);
 }
 
+// Labels that follow a clip: data-cues="0 Reach|2.5 Grasp" on the video names the phase from each time on (seconds).
+// They show in the .cue element next to it, which stays hidden without this script.
+for (const v of videos) {
+  const out = v.parentElement.querySelector('.cue');
+  if (!out || !v.dataset.cues) continue;
+  const cues = v.dataset.cues.split('|').map(c => {
+    const i = c.indexOf(' ');
+    return [+c.slice(0, i), c.slice(i + 1)];
+  });
+  const show = () => {
+    let text = cues[0][1];
+    for (const [t, label] of cues) if (v.currentTime >= t) text = label;
+    if (out.textContent !== text) out.textContent = text;
+  };
+  v.addEventListener('timeupdate', show);
+  v.addEventListener('seeked', show);
+  show();
+  out.hidden = false;
+}
+
 const button = document.querySelector('#pause');
 const labels = { pause: button.textContent, play: button.dataset.play };
 const label = () => {

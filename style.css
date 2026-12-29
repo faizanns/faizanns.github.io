@@ -1,4 +1,5 @@
-/* The standard page: light, one typeface, one row per project. The game page has its own stylesheet, 3d.css. */
+/* The portfolio and the project pages: light off-white, one typeface, one row per project. The game page has its own
+   stylesheet, 3d.css. */
 
 @font-face {
   font-family: 'Mona Sans';
@@ -8,11 +9,15 @@
 }
 
 :root {
-  --text: #1b1f24;
-  --muted: #5c6570;
-  --line: #e3e6ea;
+  --bg: #f7f6f2;
+  --card: #fcfbf8;
+  --text: #1f1e1b;
+  --muted: #63605a;
+  --line: #e3e0d8;
+  --edge: #cbc7bd;
   --link: #1a4f8b;
-  --soft: #f1f3f5;
+  --soft: #ece9e2;
+  --dots: rgb(40 36 28 / 0.17);
   --font: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color-scheme: light;
 }
@@ -24,7 +29,7 @@
 }
 
 html {
-  background: #fff;
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -130,7 +135,7 @@ video {
   color: var(--text);
 }
 .view [aria-current] {
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   box-shadow: 0 1px 2px rgb(16 24 32 / 0.16);
 }
@@ -222,7 +227,7 @@ footer a {
 button {
   margin-top: 14px;
   padding: 7px 13px;
-  border: 1px solid #c9ced4;
+  border: 1px solid var(--edge);
   border-radius: 6px;
   background: none;
   color: var(--text);

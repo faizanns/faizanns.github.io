@@ -3,8 +3,8 @@
 The portfolio of Faizan Shaikh, in plain HTML, CSS and JavaScript modules: no framework, no libraries, no build step.
 What is in this repository is what the browser gets.
 
-At the moment only the main page is online. The project pages and the game are on the branch `project-pages`.
-The full site has two parts, with a switch between them:
+At the moment only the portfolio is online. The pick-and-place page is a draft on the branch `pick-and-place-page`; the
+other project pages and the game are on the branch `project-pages`. The full site has two parts, with a switch between them:
 
 - **Portfolio** (`index.html`, `projects/`): photo, short bio, one row per project with a page of its own, experience. The
   only script pauses the clips while they are off screen.
@@ -43,9 +43,9 @@ js/                      everything else belongs to the game; 3d.js starts it
 robot/g1.bin             the G1 with Dex3-1 hands, 460 KB; written by tools/build_robot.mjs
 fonts/                   Hubot Sans and Mona Sans
 media/, images/          clips, posters and stills
-cv.pdf                   CV (phone number and address removed)
-tools/                   scripts that made the generated files; the page does not need them
-HANDOFF.md, CLAUDE.md    current state and working rules, for continuing on another device
+cv.pdf                   one-page CV (phone number and postcode removed)
+tools/                   scripts that made the generated files, and publish.sh; the pages do not need them
+HANDOFF.md, CLAUDE.md    current state and working rules, for continuing on another device; not published
 ```
 
 ## Preview
@@ -66,16 +66,24 @@ node path/to/tools/build_robot.mjs path/to/mujoco_menagerie/unitree_g1 path/to/r
 The still image of the game and the share images of both parts: preview the site, open `/tools/stills.html` in
 Chrome and click the images to save them. Do this after every change to how the robot looks or stands.
 
-The clips (needs ffmpeg and Pillow, and the original recordings):
+The clips and photos (needs an ffmpeg with zscale, Pillow with pillow-heif, and the original recordings; `LAB` is the
+folder of the owner's lab photos and videos):
 
 ```bash
-FFMPEG=ffmpeg ROCKY=~/dev/rocky-chicken-rl THESIS=~/dev/thesis \
-  PICKPLACE=~/dev/siemens_work/g1-pickplace tools/encode_media.sh
+FFMPEG=ffmpeg ROCKY=~/dev/rocky-chicken-rl THESIS=~/dev/thesis PICKPLACE=~/dev/siemens_work/g1-pickplace \
+  LAB=path/to/vidoes_and_images_siemens tools/encode_media.sh
 ```
+
+## Publishing
+
+GitHub Pages serves the branch `main`. Work happens on `dev`. `tools/publish.sh` brings `main` up to date with `dev`
+and leaves out `CLAUDE.md` and `HANDOFF.md`; then `git push origin main` puts it online within minutes.
 
 ## Media rules
 
-- Clips: H.264 MP4, at most 1280 px wide, 30 fps, no audio, `+faststart`. Teasers are 5-10 s and under ~3 MB.
+- Clips: H.264 MP4, at most 1280 px wide, 30 fps, no audio, no metadata, `+faststart`, under ~3 MB. Teasers are 5-10 s.
+  Robot clips play at 1x; a long one may play faster, with the speed on its badge. Phone clips are HDR and get
+  tone-mapped to SDR; phone photos and videos carry GPS, which must not be copied.
 - Embedded as `<video autoplay loop muted playsinline loading="lazy" poster=...>`. No GIFs.
 - No file over 25 MB in the repo; long videos go on YouTube and are embedded.
 - Original recordings stay in the project repositories, never here (`.gitignore` blocks `content/`, `raw/` and raw

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Humanoid pick-and-place | Faizan Shaikh</title>
+  <meta name="description" content="A Unitree G1 humanoid finds a small part with its head camera, picks it up and places it in a tray: the hand, simulation, getting the real robot ready and the first picks, with the problems on the way and how they were solved. Team project at Siemens, Munich.">
+  <link rel="canonical" href="https://faizanns.github.io/projects/pick-and-place.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Faizan Shaikh">
+  <meta property="og:title" content="Humanoid pick-and-place">
+  <meta property="og:description" content="A Unitree G1 humanoid picks a small part and places it in a tray: from simulation to the first picks on the real robot, and the problems on the way. Siemens, Munich.">
+  <meta property="og:url" content="https://faizanns.github.io/projects/pick-and-place.html">
+  <meta property="og:image" content="https://faizanns.github.io/media/pickplace-sim.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="A simulated Unitree G1 humanoid places a small part in a slot of a tray.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f6f2">
+
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+  <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../project.css">
+  <script type="module" src="../js/videos.js"></script>
+</head>
+<body>
+
+<a class="back" href="../#pick-and-place">&larr; Faizan Shaikh</a>
+
+<header class="title">
+  <h1>Humanoid pick-and-place</h1>
+  <p class="subtitle">From simulation to the first autonomous picks on a Unitree&nbsp;G1</p>
+  <p class="authors">Faizan Shaikh</p>
+  <p>Siemens AG, Munich</p>
+  <p class="status">Team project. In progress. This page covers my parts.</p>
+  <p class="built-on">Builds on <a href="https://github.com/NVlabs/FoundationPose">FoundationPose</a>, <a href="https://github.com/NVlabs/curobo">cuRobo</a> and <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a></p>
+</header>
+
+<main>
+
+  <!-- Arrow heads for the diagrams below, defined once -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M0 0 L10 5 L0 10 z" /></marker>
+      <marker id="tip-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M10 0 L0 5 L10 10 z" /></marker>
+      <marker id="tip-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip dark" d="M0 0 L10 5 L0 10 z" /></marker>
+      <marker id="tip-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="tip warn-tip" d="M0 0 L10 5 L0 10 z" /></marker>
+    </defs>
+  </svg>
+
+  <figure class="wide">
+    <div class="clip">
+      <video autoplay loop muted playsinline loading="lazy" width="1280" height="720" poster="../media/pickplace-sim.jpg"
+             data-cues="0 Reach|2.5 Grasp|10.5 Lift and carry|13.5 Place in the tray"
+             aria-label="A simulated Unitree G1 picks a small part from a table and places it in a slot of a tray.">
+        <source src="../media/pickplace-sim.mp4" type="video/mp4">
+      </video>
+      <span class="badge">Simulation · 1&times;</span>
+      <span class="cue" hidden></span>
+    </div>
+    <figcaption><b>Figure 1.</b> The task in simulation, not sped up: the robot picks a small part from the table and places it in a slot of the tray. Its base is fixed here; Figure&nbsp;6 shows a robot that balances.</figcaption>
+  </figure>
+
+  <p class="lede">
+    A Unitree&nbsp;G1 humanoid with three-finger Dex3 hands should find a small part on a table with its head camera, pick
+    it up and place it in a slot of a tray. I wrote the team’s initial plan for this task. This page follows the project
+    from the hand to the first picks on the real robot, with the problems we ran into on the way and how we solved them.
+  </p>
+
+  <ol class="flow grid wide" aria-label="The steps of the project">
+    <li><a href="#task"><b><span class="n">1</span> The task</b> A part, a table and a tray</a></li>
+    <li><a href="#hand"><b><span class="n">2</span> The hand</b> Testing the grip, checking the grasp</a></li>
+    <li><a href="#simulation"><b><span class="n">3</span> Simulation</b> The whole task, before the robot</a></li>
+    <li><a href="#robot"><b><span class="n">4</span> The real robot</b> Calibration and safe arm motion</a></li>
+    <li><a href="#seeing"><b><span class="n">5</span> Seeing</b> The table, the part and the hand</a></li>
+    <li><a href="#picks"><b><span class="n">6</span> First picks</b> What worked, and what missed</a></li>
+  </ol>
+
+  <h2 id="task"><span class="n">1</span> A task for the robot</h2>
+  <div class="side flip">
+    <figure>
+      <img src="../media/pickplace-setup.jpg" width="1140" height="1208" loading="lazy"
+           alt="A lab table with four AprilTags and a grey tray with rows of slots. A Unitree G1 sits on a chair beside it, on a strap from its stand.">
+      <figcaption><b>Figure 2.</b> The table with its AprilTags, and the tray. Here the robot sits on a chair; in the runs it stands at the table.</figcaption>
+    </figure>
+    <p>
+      The robot stands at a table, finds a small rigid part with its head camera, picks it up and places it in a slot of a
+      tray. AprilTags <a class="cite" href="#ref-3">[3]</a> on the table give it a fixed reference.
+    </p>
+  </div>
+
+  <h2 id="hand"><span class="n">2</span> The hand</h2>
+  <div class="side">
+    <figure>
+      <div class="clip">
+        <video autoplay loop muted playsinline loading="lazy" width="600" height="800" poster="../media/pickplace-hand.jpg"
+               data-cues="0 Close the fingers|4 Shake|13 Into the slot"
+               aria-label="A three-finger robot hand, held by a person, closes on a small metal part, is shaken and turned, and then sets the part into a slot of a tray.">
+          <source src="../media/pickplace-hand.mp4" type="video/mp4">
+        </video>
+        <span class="badge">Lab · 1&times;</span>
+        <span class="cue" hidden></span>
+      </div>
+      <figcaption><b>Figure 3.</b> Testing the grip by hand: the Dex3 hand closes on the part, is shaken, and then sets the part into a slot.</figcaption>
+    </figure>
+    <div>
+      <p>
+        I tested the grip of a Dex3 hand by holding the hand myself (Figure&nbsp;3). After the fingers closed on the part,
+        I shook it. The part did not fall out, so the grip was strong enough, but it slowly turned between the fingers, whose
+        tips are hard silicone. To stop that, I wrapped silicone tape around the fingertips.
+      </p>
+      <p>
+        The part goes into a slot with little room around it. The fingers can only go into the gaps at the slot’s two long
+        ends, so the tray decides along which axis the hand grasps. At the end of the clip I check that the fingers fit
+        there.
+      </p>
+    </div>
+  </div>
+
+  <h3>Is the part in the hand?</h3>
+  <p>
+    If nothing checks the grasp, the hand closes, the arm lifts, and the part can stay on the table unnoticed. The hand has
+    touch sensors, so I tried them first: I found which readings come from real sensing points, and measured their noise
+    and how fast they recover after a press. With a small part picked from a flat surface, though, the fingers cannot wrap
+    far enough around it to press the pads, and a solid grasp often gave no reading.
+  </p>
+  <p>
+    So the check I built reads how far the fingers have closed, from their joint angles (Figure&nbsp;4). The touch sensors
+    only add confidence. It is tested on the right hand with one part.
+  </p>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 660 226" role="img" aria-label="Three sketches of a two-finger grip above a scale of how far the fingers have closed. Open: the fingers are apart. Part held: the fingers stop on the part, in the middle of the scale. Closed on nothing: the fingers meet. If the fingers close further than where the part stopped them, the part has been dropped.">
+        <rect class="palm" x="46" y="26" width="88" height="16" rx="4" />
+        <line class="finger" x1="56" y1="42" x2="32" y2="112" />
+        <line class="finger" x1="124" y1="42" x2="148" y2="112" />
+        <rect class="part" x="299" y="78" width="42" height="40" rx="3" />
+        <rect class="palm" x="276" y="26" width="88" height="16" rx="4" />
+        <line class="finger" x1="286" y1="42" x2="293" y2="114" />
+        <line class="finger" x1="354" y1="42" x2="347" y2="114" />
+        <rect class="palm" x="506" y="26" width="88" height="16" rx="4" />
+        <line class="finger" x1="516" y1="42" x2="545" y2="114" />
+        <line class="finger" x1="584" y1="42" x2="555" y2="114" />
+        <line class="strong" x1="90" y1="168" x2="550" y2="168" />
+        <line class="strong" x1="90" y1="158" x2="90" y2="178" />
+        <line class="strong" x1="550" y1="158" x2="550" y2="178" />
+        <circle class="mark" cx="320" cy="168" r="8" />
+        <line class="warn" x1="340" y1="146" x2="532" y2="146" />
+        <text class="alt" x="436" y="137" text-anchor="middle">closes further: dropped</text>
+        <text x="90" y="200" text-anchor="middle">Open</text>
+        <text x="320" y="200" text-anchor="middle">Part held</text>
+        <text x="550" y="200" text-anchor="middle">Closed on nothing</text>
+        <text class="note" x="90" y="220" text-anchor="middle">measured once</text>
+        <text class="note" x="320" y="220" text-anchor="middle">the fingers stop here</text>
+        <text class="note" x="550" y="220" text-anchor="middle">measured once</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.</b> The grasp check, not to scale. How far the fingers have closed is read from the hand’s joint angles. A held part stops them between the open hand and a hand closed on nothing, both measured once. If they close further after that, the part has been dropped.</figcaption>
+  </figure>
+
+  <h3>Motors that overheated</h3>
+  <p>
+    The hand’s motors grip with a force that depends on how far their target lies beyond the part. Closing in one go made
+    them overheat, so I made the hand close in two stages, the second one setting the grip force on purpose. In those tests
+    that stopped the overheating. In the later picks on the robot, some motors still overheated and shut off during a long
+    grip, so I shortened the hold.
+  </p>
+
+  <h2 id="simulation"><span class="n">3</span> Simulation first</h2>
+  <p>
+    The whole task runs in simulation, in Isaac&nbsp;Lab <a class="cite" href="#ref-4">[4]</a>, before it runs on the
+    robot (Figure&nbsp;5). FoundationPose <a class="cite" href="#ref-1">[1]</a> finds the part in the camera images, and
+    cuRobo <a class="cite" href="#ref-2">[2]</a> plans arm motions that avoid collisions. A teammate built the first link
+    between the two. I extended it with a collision world, a grasp built from the part’s centre and the hand’s shape, a
+    straight final descent, and placing into the tray. cuRobo’s success flag was not always right, so every phase is also
+    checked by computing where the hand really ends up.
+  </p>
+
+  <figure>
+    <div class="diagram">
+      <svg class="system system-h" viewBox="0 0 720 336" role="img" aria-label="The system in two rows. Perception: the head camera's colour and depth images go to FoundationPose, which finds the part's pose, and the pose is put into the robot's frame using the table's AprilTags. Motion: a grasp pose is built from the part and the hand's shape, cuRobo plans the arm motion and its MPC follows it, and the arm and hand grasp and check the grasp. The measured joints and body pose go back to the MPC.">
+        <text class="kicker" x="20" y="26">PERCEPTION</text>
+        <rect class="state" x="20" y="38" width="200" height="72" rx="10" />
+        <text class="title" x="120" y="68" text-anchor="middle">Head camera</text>
+        <text class="note" x="120" y="91" text-anchor="middle">colour and depth images</text>
+        <rect class="state" x="260" y="38" width="200" height="72" rx="10" />
+        <text class="title" x="360" y="68" text-anchor="middle">Part pose</text>
+        <text class="note" x="360" y="91" text-anchor="middle">FoundationPose [1]</text>
+        <rect class="state" x="500" y="38" width="200" height="72" rx="10" />
+        <text class="title" x="600" y="68" text-anchor="middle">Robot frame</text>
+        <text class="note" x="600" y="91" text-anchor="middle">table from AprilTags [3]</text>
+        <line class="arrow" x1="222" y1="74" x2="256" y2="74" />
+        <line class="arrow" x1="462" y1="74" x2="496" y2="74" />
+        <path class="arrow" d="M600 112 V150 H120 V190" />
+        <text class="kicker" x="20" y="182">MOTION</text>
+        <rect class="state" x="20" y="194" width="200" height="72" rx="10" />
+        <text class="title" x="120" y="224" text-anchor="middle">Grasp pose</text>
+        <text class="note" x="120" y="247" text-anchor="middle">part centre, hand shape</text>
+        <rect class="state main" x="260" y="194" width="200" height="72" rx="10" />
+        <text class="title" x="360" y="224" text-anchor="middle">Arm motion</text>
+        <text class="note" x="360" y="247" text-anchor="middle">cuRobo [2] plan and MPC</text>
+        <rect class="state" x="500" y="194" width="200" height="72" rx="10" />
+        <text class="title" x="600" y="224" text-anchor="middle">Arm and hand</text>
+        <text class="note" x="600" y="247" text-anchor="middle">grasp, then grasp check</text>
+        <line class="arrow" x1="222" y1="230" x2="256" y2="230" />
+        <line class="arrow" x1="462" y1="230" x2="496" y2="230" />
+        <path class="arrow" d="M600 268 V300 H360 V270" />
+        <text class="note" x="480" y="322" text-anchor="middle">measured joints and body pose</text>
+      </svg>
+      <svg class="system system-v" viewBox="0 0 300 672" role="img" aria-label="The system, from top to bottom. Perception: the head camera's colour and depth images go to FoundationPose, which finds the part's pose, and the pose is put into the robot's frame using the table's AprilTags. Motion: a grasp pose is built from the part and the hand's shape, cuRobo plans the arm motion and its MPC follows it, and the arm and hand grasp and check the grasp. The measured joints and body pose go back to the MPC.">
+        <text class="kicker" x="20" y="18">PERCEPTION</text>
+        <rect class="state" x="20" y="28" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="56" text-anchor="middle">Head camera</text>
+        <text class="note" x="140" y="77" text-anchor="middle">colour and depth images</text>
+        <line class="arrow" x1="140" y1="94" x2="140" y2="122" />
+        <rect class="state" x="20" y="126" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="154" text-anchor="middle">Part pose</text>
+        <text class="note" x="140" y="175" text-anchor="middle">FoundationPose [1]</text>
+        <line class="arrow" x1="140" y1="192" x2="140" y2="220" />
+        <rect class="state" x="20" y="224" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="252" text-anchor="middle">Robot frame</text>
+        <text class="note" x="140" y="273" text-anchor="middle">table from AprilTags [3]</text>
+        <line class="arrow" x1="140" y1="290" x2="140" y2="342" />
+        <text class="kicker" x="20" y="326">MOTION</text>
+        <rect class="state" x="20" y="346" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="374" text-anchor="middle">Grasp pose</text>
+        <text class="note" x="140" y="395" text-anchor="middle">part centre, hand shape</text>
+        <line class="arrow" x1="140" y1="412" x2="140" y2="440" />
+        <rect class="state main" x="20" y="444" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="472" text-anchor="middle">Arm motion</text>
+        <text class="note" x="140" y="493" text-anchor="middle">cuRobo [2] plan and MPC</text>
+        <line class="arrow" x1="140" y1="510" x2="140" y2="538" />
+        <rect class="state" x="20" y="542" width="240" height="64" rx="10" />
+        <text class="title" x="140" y="570" text-anchor="middle">Arm and hand</text>
+        <text class="note" x="140" y="591" text-anchor="middle">grasp, then grasp check</text>
+        <path class="arrow" d="M140 608 V630 H284 V476 H264" />
+        <text class="note" x="140" y="656" text-anchor="middle">measured joints and body pose</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 5.</b> How the steps fit together, in simulation and on the robot. FoundationPose runs on a GPU workstation that the robot streams its images to. The MPC replans the arm from the robot’s measured state. Unitree’s controller keeps the real robot balanced; in simulation a pretrained policy does (Figure&nbsp;6).</figcaption>
+  </figure>
+
+  <h3>Keeping the part in the grip</h3>
+  <p>
+    In simulation, the part sometimes fell out while the arm carried it. A weak grip let it drop and a strong one squeezed it
+    out. Grasping deeper held it, even with the weaker grip. At twice the planner’s speed no setting was reliable, so the
+    carry stays near the planner’s own speed.
+  </p>
+
+  <h3>A robot that balances</h3>
+  <p>
+    In Figure&nbsp;1 the robot’s base is fixed. A real G1 stands and balances, and it leans while its arms move. I connected
+    a pretrained balancing policy to the legs of the simulated robot (Figure&nbsp;6). With it, a plan made before the motion
+    missed the part: the body leaned and turned while the arm reached out (Figure&nbsp;7, top).
+  </p>
+  <p>
+    The fix was cuRobo’s model predictive control (MPC), which keeps replanning the arm while it moves. At every replan I
+    wrote the measured pelvis pose and the measured waist and leg angles into its model of the robot, and held the waist’s
+    roll and pitch stiff. With that, the robot picked the part again (Figure&nbsp;7, bottom), in one setting, run once.
+  </p>
+
+  <figure class="wide">
+    <div class="clip">
+      <video autoplay loop muted playsinline loading="lazy" width="1280" height="720" poster="../media/pickplace-balance.jpg"
+             data-cues="0 Standing, balancing|2.2 Reach|6.8 Down to the part|11 Close the fingers|13.2 Lift and carry|18.6 Set down"
+             aria-label="A simulated Unitree G1 stands at a table, balancing on its legs. Its right arm reaches for a small part, picks it up and sets it down at another spot.">
+        <source src="../media/pickplace-balance.mp4" type="video/mp4">
+      </video>
+      <span class="badge">Simulation · 4&times;</span>
+      <span class="cue" hidden></span>
+    </div>
+    <figcaption><b>Figure 6.</b> Pick and set down with a robot that balances, in simulation, played four times faster than recorded. The MPC drives the arm while a pretrained policy keeps the legs balanced.</figcaption>
+  </figure>
+
+  <figure class="wide frames three">
+    <div class="run">
+      <p><b>Plan made before the motion</b> The fingers close beside the part, and it stays on the table.</p>
+      <ol>
+        <li><img src="../media/pickplace-lean-a1.jpg" width="384" height="198" loading="lazy" alt="The simulated hand comes down toward the part."></li>
+        <li><img src="../media/pickplace-lean-a2.jpg" width="384" height="198" loading="lazy" alt="The fingers close at the edge of the part."></li>
+        <li><img src="../media/pickplace-lean-a3.jpg" width="384" height="198" loading="lazy" alt="The hand has risen; the part is still on the table."></li>
+      </ol>
+    </div>
+    <div class="run">
+      <p><b>MPC that follows the body</b> The fingers close around the part, and it rises with the hand.</p>
+      <ol>
+        <li><img src="../media/pickplace-lean-b1.jpg" width="384" height="198" loading="lazy" alt="The simulated hand comes down toward the part."></li>
+        <li><img src="../media/pickplace-lean-b2.jpg" width="384" height="198" loading="lazy" alt="The fingers around the part."></li>
+        <li><img src="../media/pickplace-lean-b3.jpg" width="384" height="198" loading="lazy" alt="The hand lifts the part off the table."></li>
+      </ol>
+    </div>
+    <figcaption><b>Figure 7.</b> The same pick on the balancing robot in simulation, as the hand comes down, closes and lifts.</figcaption>
+  </figure>
+
+  <h3>Collisions the planner could not see</h3>
+  <p>
+    Two collisions came from things missing from a model. The simulated packing table collided as one solid box from the
+    floor up, and the standing robot’s knees started inside it. I replaced it with an open table: the same top and tray, on
+    four legs. And cuRobo’s model of the robot has no camera holders on the wrists, so while the arms went up, the right
+    holder hit the table’s edge. I sampled points on the holder’s shape, grouped them with k-means and put a sphere around
+    each group, then added the spheres to cuRobo’s model (Figure&nbsp;8). After that, the arms went up without touching the
+    table.
+  </p>
+
+  <figure>
+    <div class="pair-images">
+      <img src="../media/pickplace-holder-spheres.jpg" width="445" height="460" loading="lazy"
+           alt="A plot of the right wrist from the side: the grey camera holder covered by orange spheres, next to blue spheres along the hand.">
+      <img src="../media/pickplace-holder-contact.jpg" width="600" height="480" loading="lazy"
+           alt="A plot of the right arm's spheres from the robot's right side, with the table as a grey block. Two spheres at the holder are red, inside the table.">
+    </div>
+    <figcaption><b>Figure 8.</b> The wrist camera holder in cuRobo’s model. Left: <span class="swatch grey"></span>the holder, <span class="swatch orange"></span>the spheres fitted to it and <span class="swatch blue"></span>cuRobo’s own spheres for the wrist and hand. Right: the arm’s spheres when the holder hit the table in simulation, seen from the robot’s right, with <span class="swatch red"></span>the spheres inside the table.</figcaption>
+  </figure>
+
+  <h3>An arm that moved in surges</h3>
+  <p>
+    At first the MPC moved the arm in surges, nearly stopping in between, and fell far behind the plan. Two things in my
+    code that feeds the MPC caused it. After each replan only the later predicted states were sent, so the arm jumped
+    several steps at once (Figure&nbsp;9). And the MPC aimed at where the plan was at that moment. Now every predicted
+    state is played, with smooth steps in between, and the MPC aims at where the plan will be a little later. In offline
+    tests the arm then followed the plan’s speed without stopping.
+  </p>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 640 262" role="img" aria-label="Two rows of eight dots, the states 0 to 7 that one MPC replan predicts. Before: the arm is at state 0 and only states 4 to 7 are sent, so it jumps from 0 to 4 in one step. After: states 1 to 7 are sent, with small steps in between.">
+        <text class="alt" x="276" y="36" text-anchor="middle">one jump each replan</text>
+        <path class="warn" d="M164 82 Q276 40 384 82" />
+        <text class="title" x="20" y="99">Before</text>
+        <line class="ray" x1="160" y1="94" x2="566" y2="94" />
+        <circle class="mark" cx="160" cy="94" r="8" />
+        <circle class="unsent" cx="218" cy="94" r="7" /><circle class="unsent" cx="276" cy="94" r="7" /><circle class="unsent" cx="334" cy="94" r="7" />
+        <circle class="sent" cx="392" cy="94" r="7" /><circle class="sent" cx="450" cy="94" r="7" /><circle class="sent" cx="508" cy="94" r="7" /><circle class="sent" cx="566" cy="94" r="7" />
+        <text class="note" x="160" y="120" text-anchor="middle">0</text><text class="note" x="218" y="120" text-anchor="middle">1</text>
+        <text class="note" x="276" y="120" text-anchor="middle">2</text><text class="note" x="334" y="120" text-anchor="middle">3</text>
+        <text class="note" x="392" y="120" text-anchor="middle">4</text><text class="note" x="450" y="120" text-anchor="middle">5</text>
+        <text class="note" x="508" y="120" text-anchor="middle">6</text><text class="note" x="566" y="120" text-anchor="middle">7</text>
+        <text class="note" x="363" y="146" text-anchor="middle">sent: states 4 to 7; the next replan starts at 7</text>
+
+        <text class="title" x="20" y="205">After</text>
+        <line class="ray" x1="160" y1="200" x2="566" y2="200" />
+        <circle class="tick" cx="179" cy="200" r="2.5" /><circle class="tick" cx="199" cy="200" r="2.5" />
+        <circle class="tick" cx="237" cy="200" r="2.5" /><circle class="tick" cx="257" cy="200" r="2.5" />
+        <circle class="tick" cx="295" cy="200" r="2.5" /><circle class="tick" cx="315" cy="200" r="2.5" />
+        <circle class="tick" cx="353" cy="200" r="2.5" /><circle class="tick" cx="373" cy="200" r="2.5" />
+        <circle class="tick" cx="411" cy="200" r="2.5" /><circle class="tick" cx="431" cy="200" r="2.5" />
+        <circle class="tick" cx="469" cy="200" r="2.5" /><circle class="tick" cx="489" cy="200" r="2.5" />
+        <circle class="tick" cx="527" cy="200" r="2.5" /><circle class="tick" cx="547" cy="200" r="2.5" />
+        <circle class="mark" cx="160" cy="200" r="8" />
+        <circle class="sent" cx="218" cy="200" r="7" /><circle class="sent" cx="276" cy="200" r="7" /><circle class="sent" cx="334" cy="200" r="7" />
+        <circle class="sent" cx="392" cy="200" r="7" /><circle class="sent" cx="450" cy="200" r="7" /><circle class="sent" cx="508" cy="200" r="7" /><circle class="sent" cx="566" cy="200" r="7" />
+        <text class="note" x="160" y="226" text-anchor="middle">0</text><text class="note" x="218" y="226" text-anchor="middle">1</text>
+        <text class="note" x="276" y="226" text-anchor="middle">2</text><text class="note" x="334" y="226" text-anchor="middle">3</text>
+        <text class="note" x="392" y="226" text-anchor="middle">4</text><text class="note" x="450" y="226" text-anchor="middle">5</text>
+        <text class="note" x="508" y="226" text-anchor="middle">6</text><text class="note" x="566" y="226" text-anchor="middle">7</text>
+        <text class="note" x="363" y="252" text-anchor="middle">sent: states 1 to 7, with smooth steps in between</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 9.</b> One MPC replan predicts the arm’s next states; <span class="swatch link"></span>state 0 is where the arm is when the replan starts, and <span class="swatch dark"></span>filled states are sent to the arm. Before the fix, the arm went from state 0 to state 4 in a single step after every replan. After it, every state is played.</figcaption>
+  </figure>
+
+  <h2 id="robot"><span class="n">4</span> Getting the real robot ready</h2>
+  <div class="side">
+    <figure>
+      <img src="../media/pickplace-hardware.jpg" width="900" height="1200" loading="lazy"
+           alt="Faizan Shaikh, seated, tidies the wiring around the waist joint of a Unitree G1 that hangs from a stand.">
+      <figcaption><b>Figure 10.</b> Tidying the wires around the waist joint, so that the bracket for the G1’s full-body calibration fits.</figcaption>
+    </figure>
+    <div>
+      <p>
+        Before we tried anything on the real robot, we ran the G1’s full-body calibration. It needs a bracket fitted at the
+        waist, and in Figure&nbsp;10 I am tidying the wires around the waist joint so that the bracket fits.
+      </p>
+      <p>
+        Then the arm had to move safely with people nearby. My tool for the real robot plans from the robot’s measured
+        joints, sends arm and waist targets at a fixed rate, and only moves once it is armed. It refuses plans that are too
+        fast, limits each step and torque, and stops on stale data, large tracking errors, hot motors or a tilting body.
+      </p>
+    </div>
+  </div>
+
+  <p>
+    After a stop the arm holds, and a person decides what it does next (Figure&nbsp;11). The modes set, for each joint, a
+    stiffness, a damping and a torque against gravity. Hold is stiff and carries the arm’s weight. Guide has no stiffness
+    but still carries the weight, so a person can move the arm. Damp only damps, so the arm sinks slowly.
+  </p>
+
+  <figure>
+    <div class="diagram">
+      <svg class="plain states" viewBox="0 0 560 316" role="img" aria-label="State diagram. A stop brings the arm to Hold, where it stays where it is. From Hold it can go to Guide, where a person moves it by hand, or to Damp, where it sinks slowly, and back; Guide and Damp also lead to each other. From Hold the arm can be handed back to Unitree's controller, but only near Unitree's own pose.">
+        <rect class="state" x="2" y="118" width="132" height="60" rx="10" />
+        <text class="title" x="68" y="144" text-anchor="middle">Stop</text>
+        <text class="note" x="68" y="165" text-anchor="middle">abort or operator</text>
+        <rect class="state main" x="164" y="104" width="176" height="88" rx="10" />
+        <text class="title" x="252" y="140" text-anchor="middle">Hold</text>
+        <text class="note" x="252" y="164" text-anchor="middle">stays where it is</text>
+        <rect class="state" x="382" y="2" width="176" height="80" rx="10" />
+        <text class="title" x="470" y="38" text-anchor="middle">Guide</text>
+        <text class="note" x="470" y="61" text-anchor="middle">moved by hand</text>
+        <rect class="state" x="382" y="214" width="176" height="80" rx="10" />
+        <text class="title" x="470" y="250" text-anchor="middle">Damp</text>
+        <text class="note" x="470" y="273" text-anchor="middle">sinks slowly</text>
+        <rect class="state" x="164" y="232" width="176" height="82" rx="10" />
+        <text class="title" x="252" y="262" text-anchor="middle">Hand back</text>
+        <text class="note" x="252" y="284" text-anchor="middle">Unitree’s controller</text>
+        <text class="note" x="252" y="303" text-anchor="middle">only near its own pose</text>
+        <line class="arrow" x1="134" y1="148" x2="160" y2="148" />
+        <line class="arrow both" x1="344" y1="128" x2="378" y2="66" />
+        <line class="arrow both" x1="344" y1="168" x2="378" y2="230" />
+        <line class="arrow both" x1="470" y1="86" x2="470" y2="210" />
+        <line class="arrow" x1="252" y1="194" x2="252" y2="228" />
+      </svg>
+    </div>
+    <figcaption><b>Figure 11.</b> What the arm does after a stop. It comes to rest along its path and holds; only the operator moves it on. Guiding it too fast brings it back to Hold. The remote’s emergency stop works in every state. Guide ran on the robot; Damp, the refused hand-back and the abort path were tested offline and in a dry run only.</figcaption>
+  </figure>
+
+  <h2 id="seeing"><span class="n">5</span> Seeing the table, the part and the hand</h2>
+  <p>
+    For a pick, the table, the part and the hand all have to be known in the same frame, from the head camera and the
+    robot’s joints.
+  </p>
+
+  <h3>A flipped tag</h3>
+  <p>
+    The tags were placed by hand, so I wrote a calibration that measures their layout from head-camera images. It links the
+    tags seen together and refines all tag and camera poses at once, in a bundle adjustment. In its first real run one tag
+    came out flipped: a flat tag seen from one direction fits two poses almost equally well, and the image error did not
+    show which one was wrong. Now the calibration keeps, for each tag, the pose whose normal agrees with the most reliable
+    tag (Figure&nbsp;12). The first picks used a simpler method, with the two tags at the table’s front edge.
+  </p>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 640 240" role="img" aria-label="A side view of the table with three flat tags and a camera above at the left. Each tag's normal points straight up. For the middle tag a second, tilted pose is drawn, with its normal tilted too; it fits the image almost as well. The upright pose, which agrees with the most reliable tag, is kept.">
+        <rect class="tag" x="38" y="26" width="48" height="28" rx="5" />
+        <text class="note" x="62" y="80" text-anchor="middle">head camera</text>
+        <line class="ray" x1="86" y1="50" x2="350" y2="172" />
+        <line class="strong" x1="100" y1="180" x2="610" y2="180" />
+        <rect class="tag" x="135" y="172" width="70" height="8" />
+        <rect class="tag" x="315" y="172" width="70" height="8" />
+        <rect class="tag" x="495" y="172" width="70" height="8" />
+        <rect class="tag alt" x="315" y="172" width="70" height="8" transform="rotate(-30 350 176)" />
+        <line class="normal" x1="170" y1="170" x2="170" y2="104" />
+        <line class="normal" x1="350" y1="170" x2="350" y2="104" />
+        <line class="normal" x1="530" y1="170" x2="530" y2="104" />
+        <line class="normal alt" x1="349" y1="168" x2="316" y2="110" />
+        <text class="note" x="360" y="112">kept</text>
+        <text class="alt" x="308" y="94" text-anchor="end">other pose</text>
+        <text class="note" x="170" y="222" text-anchor="middle">most reliable tag</text>
+        <text class="note" x="350" y="222" text-anchor="middle">flipped tag</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 12.</b> Two poses of one flat tag fit its image almost equally well. The calibration keeps the one that agrees with the most reliable tag. Schematic, not to scale.</figcaption>
+  </figure>
+
+  <h3>A neck the model does not know</h3>
+  <p>
+    The robot’s neck is tilted by hand, and the robot model does not know by how much. So the pick session measures the
+    table top in the depth image and turns the modelled camera until the table is level. Once the arms are up they hide the
+    tags; the session then reuses the table it found and measures how much further the body leans, which the leg joints
+    do not show. FoundationPose gives the part’s pose.
+  </p>
+
+  <h3>Where is the hand?</h3>
+  <div class="side flip">
+    <figure>
+      <img src="../media/pickplace-model-vs-seen.jpg" width="900" height="720" loading="lazy"
+           alt="The robot's hand above a table, seen from its head camera, with two outlines of the hand drawn over it: a magenta one well above the real hand and a green one closer to it.">
+      <figcaption><b>Figure 13.</b> The hand just before a grasp, seen from the head camera. <span class="key magenta"></span>Where the joint angles and the robot model put it. <span class="key green"></span>The same, moved by the offset measured with the arms raised.</figcaption>
+    </figure>
+    <div>
+      <p>
+        The head camera and the robot model disagree on where the hand is (Figure&nbsp;13). I measured this on earlier
+        recordings by comparing two estimates of the hand: one from the joint angles and the robot model, one from
+        FoundationPose tracking the hand in the camera images.
+      </p>
+      <p>
+        One rigid correction, fitted across recordings of both hands, removed most of the error. Its largest part came from
+        an offset between the camera’s depth and colour sensors that the model leaves out. The correction is not in the
+        robot model yet.
+      </p>
+    </div>
+  </div>
+
+  <h2 id="picks"><span class="n">6</span> First picks</h2>
+  <p>
+    Then came the first picks at the table, with the MPC driving the arm. Some lifted the part, others missed. The planned
+    grasp was symmetric, so it was not the cause: the hand arrived beside where the camera saw the part, and the part slid
+    as the fingers closed. Moving the part’s target to make up for the mismatch gave a steady grip in the one run tried
+    (Figure&nbsp;14). That is a workaround for one position of the robot’s neck, not a calibration.
+  </p>
+
+  <figure class="wide frames">
+    <div class="run">
+      <p><b>Before</b> The part slides as the fingers close.</p>
+      <ol>
+        <li><img src="../media/pickplace-real-a1.jpg" width="400" height="288" loading="lazy" alt="The hand above the part, before the approach."><span class="t">−7.1 s</span></li>
+        <li><img src="../media/pickplace-real-a2.jpg" width="400" height="288" loading="lazy" alt="The hand over the part, just before the fingers close."><span class="t">−0.5 s</span></li>
+        <li><img src="../media/pickplace-real-a3.jpg" width="400" height="288" loading="lazy" alt="The fingers closing; the part has moved toward the robot."><span class="t">+1.0 s</span></li>
+        <li><img src="../media/pickplace-real-a4.jpg" width="400" height="288" loading="lazy" alt="The hand closed, with the part pushed further toward the robot."><span class="t">+3.0 s</span></li>
+      </ol>
+    </div>
+    <div class="run">
+      <p><b>After</b> With the target moved, the part stays in the grip.</p>
+      <ol>
+        <li><img src="../media/pickplace-real-b1.jpg" width="400" height="288" loading="lazy" alt="The hand above the part, before the approach."><span class="t">−7.0 s</span></li>
+        <li><img src="../media/pickplace-real-b2.jpg" width="400" height="288" loading="lazy" alt="The hand over the part, just before the fingers close."><span class="t">−0.4 s</span></li>
+        <li><img src="../media/pickplace-real-b3.jpg" width="400" height="288" loading="lazy" alt="The fingers closing around the part, which stays where it was."><span class="t">+1.2 s</span></li>
+        <li><img src="../media/pickplace-real-b4.jpg" width="400" height="288" loading="lazy" alt="The hand closed on the part, which has not moved."><span class="t">+6.3 s</span></li>
+      </ol>
+    </div>
+    <figcaption><b>Figure 14.</b> First picks on the real robot, seen from its head camera. Times are from the start of the close. With the part’s target moved to make up for the mismatch, the grip held, in the one run so far.</figcaption>
+  </figure>
+
+  <table>
+    <caption><b>Table 1.</b> What has run where.</caption>
+    <thead><tr><th scope="col">Step</th><th scope="col">Where</th><th scope="col">State</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Pick and place, fixed base</th><td>Simulation</td><td>Runs</td></tr>
+      <tr><th scope="row">Pick and set down, balancing robot</th><td>Simulation</td><td>Runs, with the MPC</td></tr>
+      <tr><th scope="row">Grasp check</th><td>Real hand, one part</td><td>Tells a held part from an empty hand</td></tr>
+      <tr><th scope="row">Arm motion with limits and watchdogs</th><td>Real robot, free space</td><td>Runs</td></tr>
+      <tr><th scope="row">Picks at the table</th><td>Real robot</td><td>First picks; some missed, one steady grip after moving the target</td></tr>
+      <tr><th scope="row">Placing into the tray</th><td>Real robot</td><td>Not run yet</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Still open: a correction that follows the camera in every session, a reliable pick, and placing into the tray on the
+    real robot.
+  </p>
+  <p class="note">An AI coding assistant wrote much of the code.</p>
+
+  <h2>Built on</h2>
+  <ol class="refs">
+    <li id="ref-1">Bowen Wen et al. <a href="https://arxiv.org/abs/2312.08344">FoundationPose: Unified 6D Pose Estimation and Tracking of Novel Objects</a>. arXiv, 2023.</li>
+    <li id="ref-2">Balakumar Sundaralingam et al. <a href="https://arxiv.org/abs/2310.17274">cuRobo: Parallelized Collision-Free Minimum-Jerk Robot Motion Generation</a>. arXiv, 2023.</li>
+    <li id="ref-3">Edwin Olson. <a href="https://doi.org/10.1109/ICRA.2011.5979561">AprilTag: A Robust and Flexible Visual Fiducial System</a>. ICRA, 2011.</li>
+    <li id="ref-4">NVIDIA et al. <a href="https://arxiv.org/abs/2511.04831">Isaac Lab: A GPU-Accelerated Simulation Framework for Multi-Modal Robot Learning</a>. arXiv, 2025.</li>
+  </ol>
+
+</main>
+
+<nav class="more" aria-labelledby="more">
+  <h2 id="more">Other projects</h2>
+  <ul>
+    <li><a href="../#thesis">What does reinforcement learning change inside a VLA policy?</a></li>
+    <li><a href="../#teleoperation">Whole-body teleoperation</a></li>
+    <li><a href="../#rocky">Rocky vs. the Chicken</a></li>
+    <li><a href="../#scanner">Image classification on a live scanner</a></li>
+  </ul>
+</nav>
+
+<footer>
+  <p>Figures 1 and 6 come from the project’s simulation, Figures 7 and 8 from its simulation experiments, Figures 13 and 14 from the robot’s head camera, and Figures 2, 3 and 10 from the lab.</p>
+  <button type="button" id="pause" data-play="Play videos" hidden>Pause videos</button>
+</footer>
+
+</body>
+</html>

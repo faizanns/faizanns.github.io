@@ -208,6 +208,68 @@ h3 a:hover {
 #skills .row {
   padding-block: 12px;
 }
+/* Experience and education: the organisation's logo in a narrow column, level with the name. */
+.org {
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 32px;
+}
+.org .logo {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 3px;
+}
+.org .logo img {
+  width: auto;
+  max-width: 100%;
+  max-height: 52px;
+  border-radius: 0;
+  background: none;
+}
+.org h3 + .status {
+  margin-bottom: 10px;
+}
+/* Two roles at one organisation, joined by a line. */
+.roles {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.roles li {
+  position: relative;
+  padding-left: 22px;
+}
+.roles li + li {
+  margin-top: 16px;
+}
+.roles li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.roles li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(0.42em + 13px);
+  bottom: -14px;
+  left: 5px;
+  width: 1px;
+  background: var(--edge);
+}
+h4 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 620;
+}
+.roles .status {
+  margin-bottom: 6px;
+}
 dt {
   font-weight: 660;
 }
@@ -265,6 +327,13 @@ button:hover {
   .intro,
   .row {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .org {
+    gap: 12px;
+  }
+  .org .logo img {
+    max-width: 120px;
+    max-height: 44px;
   }
   .intro {
     gap: 22px;

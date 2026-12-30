@@ -2,7 +2,8 @@
 
 Faizan Shaikh's portfolio, a static GitHub Pages site: the portfolio (`index.html`, `style.css`), one page per project
 (`projects/`, `project.css`) and a small robot game (`3d.html`, `3d.css`, most of `js/`). Read `HANDOFF.md` first for the
-current state and open items. `README.md` has the file layout, the generated files and the media rules.
+current state and open items, and to pick up the last session, its section "Continue here". `README.md` has the file
+layout, the generated files and the media rules.
 
 **This repo is public, on every branch.** Anything committed here, including these notes, can be read by anyone.
 
@@ -18,7 +19,7 @@ All pages:
 - The switch at the top links the portfolio (the default) and the "Vibe-coded game". The owner wants that label and the
   disclaimer on the game page, to be honest about how it was made. Keep both.
 - Respect "reduce motion" and keep the pause button. No skill bars, animated counters, "coming soon" sections or GIFs.
-  One exception, at the owner's request: the line "Project page coming soon" under the thesis.
+  One exception, at the owner's request: the line "Project page coming soon" under the thesis and under Rocky.
 - Keep the Open Graph tags and favicon working. `og:image` needs an absolute URL.
 - Keep the credits in the footer. Do not add a "layout after ..." line; the owner had it removed.
 
@@ -40,6 +41,10 @@ Project pages (`projects/`, `project.css`): they should look like the project pa
   sections may be added or removed.
 - Infographics may be redrawn from the project's own figures and docs, but the information and data stay the same. No
   "mine" or "shared" tags in figures. Photos, diagrams and video stills are all "Figure"; tables are "Table".
+- Show only problems the team did not cause: ones that come from the robot, the tools or the task. Leave out bugs in
+  our own code and mistakes in our own setup.
+- Colours carry the same meaning in every figure (`project.css`): violet for seeing, teal for moving, blue for the fix,
+  rust for a problem. Labels in figures must not overlap.
 - The content rules below apply here too. A page without results says so in one sentence.
 - References: only papers of things the project uses. Check title, authors and year at the source before adding one.
 

@@ -151,7 +151,38 @@
           balanced; PPO and DAgger learn the grasp on top of it. The long-term question: does learning to catch make it a
           better boxer?
         </p>
+        <p class="status">Project page coming soon.</p>
       </div>
+      <ul class="strip" aria-label="More clips from the project, in simulation">
+        <li>
+          <video autoplay loop muted playsinline loading="lazy" width="640" height="328" poster="media/rocky-walkup.jpg"
+                 aria-label="Seen from above, a simulated G1 walks across a walled pen to a small robot duck, crouches and picks it up.">
+            <source src="media/rocky-walkup.mp4" type="video/mp4">
+          </video>
+          <p>Walks up with NVIDIA’s planner, then a learned grasp</p>
+        </li>
+        <li>
+          <video autoplay loop muted playsinline loading="lazy" width="640" height="328" poster="media/rocky-grasp.jpg"
+                 aria-label="A simulated G1 bends down to a small robot duck in front of it, grasps it and lifts it to its chest.">
+            <source src="media/rocky-grasp.mp4" type="video/mp4">
+          </video>
+          <p>A grasp learned with DAgger, standing still</p>
+        </li>
+        <li>
+          <video autoplay loop muted playsinline loading="lazy" width="640" height="328" poster="media/rocky-chase.jpg"
+                 aria-label="In a walled pen, a simulated G1 walks after a small robot duck that runs away from it.">
+            <source src="media/rocky-chase.mp4" type="video/mp4">
+          </video>
+          <p>A scripted chase on Unitree’s walking policy</p>
+        </li>
+        <li>
+          <video autoplay loop muted playsinline loading="lazy" width="640" height="328" poster="media/rocky-follow.jpg"
+                 aria-label="On an open field, a simulated G1 follows a small robot duck; an inset shows the view from the robot's head camera.">
+            <source src="media/rocky-follow.mp4" type="video/mp4">
+          </video>
+          <p>Following a duck that learned to flee, from the head camera</p>
+        </li>
+      </ul>
     </article>
 
     <article class="row" id="scanner">
@@ -175,12 +206,11 @@
   <section id="experience">
     <h2>Experience</h2>
 
-    <article class="row">
+    <article class="row org">
+      <div class="logo"><img src="media/logos/siemens.svg" width="210" height="50" alt="Siemens"></div>
       <div>
         <h3>Siemens AG, Munich</h3>
-        <p class="status">Werkstudent, Robotics and AI<br>Jan 2026 &ndash; present</p>
-      </div>
-      <div>
+        <p class="status">Werkstudent, Robotics and AI &middot; Jan 2026 &ndash; present</p>
         <p>
           I wrote the initial plan for the team’s autonomous pick-and-place on a 29-DoF Unitree&nbsp;G1. I extended the
           team’s cuRobo, FoundationPose and Isaac&nbsp;Lab pipeline with collision-aware grasping and placing. For the real
@@ -200,38 +230,40 @@
       </div>
     </article>
 
-    <article class="row">
+    <article class="row org">
+      <div class="logo"><img src="media/logos/opdi-tex.png" width="400" height="67" alt="opdi-Tex"></div>
       <div>
         <h3>opdi-Tex GmbH, Eresing</h3>
-        <p class="status">AI and Software Engineer, internship<br>Aug 2025 &ndash; Dec 2025</p>
+        <ol class="roles">
+          <li>
+            <h4>AI and Software Engineer, internship</h4>
+            <p class="status">Aug 2025 &ndash; Dec 2025</p>
+            <p>
+              Image classification on live scanner data (<a href="#scanner">see the project</a>). I benchmarked approaches
+              for classification, segmentation and anomaly detection, deployed the system on customers’ embedded Linux
+              devices, and tested new features in the field.
+            </p>
+          </li>
+          <li>
+            <h4>Software Developer, Werkstudent</h4>
+            <p class="status">Oct 2024 &ndash; Jul 2025</p>
+            <p>A new web interface for the company’s scanner system in Svelte.</p>
+          </li>
+        </ol>
       </div>
-      <p>
-        Image classification on live scanner data (<a href="#scanner">see the project</a>). I benchmarked approaches for
-        classification, segmentation and anomaly detection, deployed the system on customers’ embedded Linux devices, and
-        tested new features in the field.
-      </p>
-    </article>
-
-    <article class="row">
-      <div>
-        <h3>opdi-Tex GmbH, Eresing</h3>
-        <p class="status">Software Developer, Werkstudent<br>Oct 2024 &ndash; Jul 2025</p>
-      </div>
-      <p>A new web interface for the company’s scanner system in Svelte.</p>
     </article>
   </section>
 
   <section id="education">
     <h2>Education</h2>
 
-    <article class="row">
+    <article class="row org">
+      <div class="logo"><img src="media/logos/thi.png" width="360" height="160" alt="Technische Hochschule Ingolstadt"></div>
       <div>
         <h3>Technische Hochschule Ingolstadt</h3>
-        <p class="status">B.Sc. Computer Science and AI<br>Oct 2023 &ndash; Mar 2027</p>
+        <p class="status">B.Sc. Computer Science and AI &middot; Oct 2023 &ndash; Mar 2027</p>
+        <p>Machine learning, computer vision, software engineering and human-computer interaction.</p>
       </div>
-      <p>
-        Machine learning, computer vision, software engineering and human-computer interaction.
-      </p>
     </article>
   </section>
 
@@ -250,8 +282,8 @@
 
 <footer>
   <p>
-    Videos: Rocky vs. the Chicken uses the Microduck model by Pollen Robotics (CC BY-NC-SA), Unitree’s G1 model and NVIDIA’s
-    GEAR-SONIC; the run follows a motion from
+    Videos: Rocky vs. the Chicken uses the Microduck model by Pollen Robotics (CC BY-NC-SA), Unitree’s G1 model and walking
+    policy, and NVIDIA’s GEAR-SONIC; the run in its first clip follows a motion from
     <a href="https://github.com/ubisoft/ubisoft-laforge-animation-dataset">LAFAN1</a> by Ubisoft La Forge (CC BY-NC-ND 4.0).
     The teleoperation clip shows NVIDIA’s GEAR-SONIC controller on a Unitree G1, in real time.
     The thesis clip shows GR00T N1.5 (NVIDIA) checkpoints from RLinf on

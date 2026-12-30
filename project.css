@@ -1,12 +1,47 @@
 /* The project pages in projects/, in the form of a paper's project page. Loaded after style.css. */
 
-.back {
-  position: absolute;
-  top: 36px;
-  left: 24px;
+/* ---------- Site bar: fixed at the top, links back to the portfolio ---------- */
+
+body {
+  padding-top: 128px;
+}
+.site {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding-inline: max(24px, calc((100% - 912px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: rgb(247 246 242 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   font-size: 0.9375rem;
   font-weight: 560;
   line-height: 1.2;
+}
+.site a {
+  color: var(--text);
+  text-decoration: none;
+}
+.site a:hover {
+  color: var(--link);
+}
+.site .home {
+  font-weight: 680;
+}
+.site nav {
+  display: flex;
+  gap: 22px;
+}
+.site nav a {
+  color: var(--muted);
+}
+:target {
+  scroll-margin-top: 76px;
 }
 
 /* ---------- Title block ---------- */
@@ -43,6 +78,89 @@
   margin-top: 16px;
 }
 
+/* ---------- Theme ---------- */
+
+/* Colours carry meaning everywhere on the page, in text, figures and diagrams: violet for seeing (cameras, pose),
+   teal for moving (planning, control), blue (the link colour) for the fix and where the reader is, rust for a
+   problem. Data in charts uses its own validated colours. ?theme=blue and ?theme=mono preview other choices
+   (js/toc.js). */
+:root {
+  --accent: var(--link);
+  --problem: #b3541e;
+  --see: #6a4ce2;
+  --move: #0d8f72;
+  --text-soft: #34322d;
+  --shadow: 0 1px 2px rgb(40 36 28 / 0.06), 0 6px 22px rgb(40 36 28 / 0.09);
+}
+:root[data-theme='blue'] {
+  --see: #257de0;
+  --move: #c77d00;
+}
+:root[data-theme='mono'] {
+  --see: #4a4843;
+  --move: #4a4843;
+}
+main p,
+main li {
+  color: var(--text-soft);
+}
+
+/* ---------- On this page: a list of the sections at the left, on wide screens only ---------- */
+
+.toc {
+  display: none;
+}
+@media (min-width: 1360px) {
+  .toc {
+    position: fixed;
+    top: 88px;
+    left: 24px;
+    display: block;
+    width: min(210px, calc((100vw - 960px) / 2 - 32px));
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+}
+.toc-h {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 640;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc > ol {
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc ol ol a {
+  padding-block: 3px;
+  padding-left: 24px;
+  font-size: 0.8125rem;
+}
+.toc a:hover {
+  color: var(--text);
+}
+.toc a[aria-current] {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 620;
+}
+
 /* ---------- Text and figures ---------- */
 
 main > * {
@@ -57,6 +175,10 @@ main > figure {
 }
 h2 {
   margin-top: 60px;
+}
+main > h2 {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
 }
 main h3 {
   margin: 30px 0 6px;
@@ -165,12 +287,33 @@ svg.defs {
   overflow: hidden;
 }
 
-/* Diagrams sit on a panel with a faint dot grid; photos and clips do not */
+/* Diagrams sit on a faint dot grid that fades out at the edges; photos and clips do not */
 .diagram {
+  position: relative;
+  isolation: isolate;
   padding: 28px 24px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card) radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 1.5px) 0 0 / 18px 18px;
+}
+.diagram::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 1.5px) 0 0 / 18px 18px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, #000 45%, transparent 78%);
+}
+
+/* Photos and clips: rounded, lifted a little off the page */
+main figure img,
+main figure video {
+  border-radius: 12px;
+}
+main figure > img,
+main figure > .clip > video,
+main .side figure img,
+main .pair-mixed > img,
+main .pair-mixed > .clip > video {
+  box-shadow: var(--shadow);
 }
 
 /* Line diagrams */
@@ -282,7 +425,7 @@ td:last-child {
 }
 .flow .n,
 h2 .n {
-  color: var(--muted);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 h2 .n {
@@ -355,6 +498,33 @@ main > p + table {
 .cue[hidden] {
   display: none;
 }
+.quads .q {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgb(22 19 15 / 0.62);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 560;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.quads .q1,
+.quads .q3 {
+  left: 10px;
+}
+.quads .q2,
+.quads .q4 {
+  left: calc(50% + 10px);
+}
+.quads .q1,
+.quads .q2 {
+  bottom: calc(50% + 10px);
+}
+.quads .q3,
+.quads .q4 {
+  bottom: 10px;
+}
 
 /* Frames from one run, in a row, each with its time */
 .frames .run + .run {
@@ -366,9 +536,27 @@ main > p + table {
   font-size: 0.9375rem;
 }
 .frames .run > p b {
-  margin-right: 0.4em;
+  margin-right: 0.5em;
   color: var(--text);
-  font-weight: 640;
+  font-size: 0.75rem;
+  font-weight: 660;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.frames .run > p b::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.frames .run.problem > p b {
+  color: var(--problem);
+}
+.frames .run.fix > p b {
+  color: var(--accent);
 }
 main .frames ol {
   display: grid;
@@ -385,15 +573,15 @@ main .frames li {
 main .frames.three ol {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-/* Two images side by side */
-.pair-images {
+/* A photo and a diagram side by side, one caption under both */
+main > .pair-mixed {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: 16px;
   align-items: center;
 }
-.pair-images img {
-  background: #fff;
+.pair-mixed > figcaption {
+  grid-column: 1 / -1;
 }
 .frames .t {
   top: 8px;
@@ -426,23 +614,19 @@ main .frames.three ol {
   background: currentColor;
   vertical-align: -0.06em;
 }
-.swatch.grey {
-  color: #7d7d7d;
+.swatch.held {
+  color: #257de0;
 }
-.swatch.orange {
-  color: #e8862f;
+.swatch.empty {
+  color: #f47230;
 }
-.swatch.blue {
-  color: #3f7cad;
+.swatch.see {
+  color: var(--see);
+  border-radius: 3px;
 }
-.swatch.red {
-  color: #c43c33;
-}
-.swatch.link {
-  color: var(--link);
-}
-.swatch.dark {
-  color: var(--text);
+.swatch.move {
+  color: var(--move);
+  border-radius: 3px;
 }
 
 /* Boxes and arrows (the state diagram, the system). The system has a second, vertical drawing for phones. */
@@ -454,12 +638,30 @@ main .frames.three ol {
   margin-inline: auto;
 }
 svg .state {
-  fill: var(--card);
+  fill: var(--bg);
   stroke: var(--edge);
   stroke-width: 1.5;
 }
 svg .state.main {
   stroke: var(--text);
+}
+svg .state.see {
+  fill: color-mix(in srgb, var(--see) 6%, var(--bg));
+  stroke: color-mix(in srgb, var(--see) 55%, var(--bg));
+}
+svg .state.move {
+  fill: color-mix(in srgb, var(--move) 6%, var(--bg));
+  stroke: color-mix(in srgb, var(--move) 55%, var(--bg));
+}
+svg .state.move.main {
+  stroke: var(--move);
+  stroke-width: 2;
+}
+svg text.kicker.see {
+  fill: var(--see);
+}
+svg text.kicker.move {
+  fill: var(--move);
 }
 svg .arrow {
   stroke: #85837d;
@@ -486,68 +688,268 @@ svg text.kicker {
   font-weight: 620;
   letter-spacing: 0.08em;
 }
-svg .finger {
-  stroke: var(--text);
-  stroke-width: 9;
+
+/* ---------- Charts drawn from the project's data ---------- */
+
+.diagram > svg.chart {
+  max-width: 640px;
+  margin-inline: auto;
+}
+/* A chart drawn twice: wide, and narrow for phones */
+.diagram > .narrow-svg {
+  display: none;
+}
+svg.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+svg.chart .band {
+  fill: color-mix(in srgb, #257de0 12%, var(--bg));
+  stroke: none;
+}
+svg.chart .line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
   stroke-linecap: round;
 }
-svg .palm {
-  fill: var(--text);
-  stroke: none;
+svg.chart .line.held {
+  stroke: #257de0;
+  stroke-opacity: 0.8;
 }
-svg .part {
-  fill: #c9cdd2;
-  stroke: #8b949e;
-  stroke-width: 1.5;
+svg.chart .line.empty {
+  stroke: #f47230;
 }
-svg .mark {
-  fill: var(--link);
-  stroke: none;
+svg.chart .line:hover {
+  stroke-width: 3.5;
+  stroke-opacity: 1;
 }
-svg .warn {
-  stroke: #b3541e;
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
-  marker-end: url(#tip-warn);
+svg.chart text.tick {
+  fill: var(--muted);
+  font-size: 13px;
 }
-svg .tip.warn-tip {
-  fill: #b3541e;
+svg.chart text.label {
+  font-size: 14px;
+  font-weight: 600;
 }
-svg .sent {
-  fill: var(--text);
+svg.chart text.label.sub {
+  fill: var(--muted);
+  font-weight: 500;
+}
+svg.chart text.note {
+  font-size: 13px;
+}
+/* The reach maps: two panels, one legend */
+.reach-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+}
+.reach-pair h4 {
+  margin: 0 0 2px;
+  padding-left: 52px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+svg.reach rect:hover {
   stroke: var(--text);
-}
-svg .unsent {
-  fill: var(--card);
-  stroke: #8b949e;
   stroke-width: 1.5;
 }
-svg .tick {
-  fill: #8b949e;
-  stroke: none;
+svg.reach .unknown {
+  fill: url(#hatch);
 }
-svg .tag {
-  fill: var(--text);
-  stroke: none;
-}
-svg .tag.alt {
-  fill: none;
-  stroke: #b3541e;
-  stroke-width: 2;
+svg.reach .edge {
+  stroke: var(--text);
+  stroke-width: 1.5;
   stroke-dasharray: 5 3;
 }
-svg .normal {
-  stroke: var(--text);
-  stroke-width: 2;
-  marker-end: url(#tip-dark);
-}
-svg .normal.alt {
-  stroke: #b3541e;
-  stroke-dasharray: 6 4;
-  marker-end: url(#tip-warn);
-}
-svg .tip.dark {
+svg.reach .robot {
   fill: var(--text);
+  stroke: none;
+}
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  list-style: none;
+}
+.scale li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: inherit;
+}
+.scale li + li {
+  margin-top: 0;
+}
+.scale i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.scale .edge-key {
+  margin-left: 10px;
+}
+.scale .edge-key i {
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed var(--text);
+  border-radius: 0;
+}
+.scale .title {
+  margin-right: 4px;
+  color: var(--text);
+  font-weight: 560;
+}
+/* The camera holder, from the side */
+.holder-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.holder-pair .clip p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+svg.holder {
+  max-width: 440px;
+  margin-inline: auto;
+}
+svg.holder text {
+  font-size: 21px;
+}
+svg.holder text.note {
+  font-size: 19px;
+}
+svg.holder .mount {
+  fill: #d8d4ca;
+  stroke: none;
+}
+svg.holder .mount-line {
+  fill: none;
+  stroke: #6f6b62;
+  stroke-width: 1.5;
+}
+svg.holder .sph {
+  stroke-width: 1.25;
+}
+svg.holder .sph.fit {
+  fill: rgb(244 114 48 / 0.16);
+  stroke: #f47230;
+}
+svg.holder .sph.own {
+  fill: rgb(37 125 224 / 0.1);
+  stroke: #257de0;
+}
+svg.holder .lead {
+  stroke: #a19d94;
+  stroke-width: 1;
+}
+svg.holder .key {
+  stroke-width: 1.5;
+}
+svg.holder .key.fit {
+  fill: rgb(244 114 48 / 0.16);
+  stroke: #f47230;
+}
+svg.holder .key.own {
+  fill: rgb(37 125 224 / 0.1);
+  stroke: #257de0;
+}
+svg.holder .key.mountk {
+  fill: #d8d4ca;
+  stroke: #6f6b62;
+}
+svg.holder .arrow {
+  stroke: #a19d94;
+}
+/* What the markers in a simulation clip mean */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+main .legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ---------- First picks: the part before and after the fingers close ---------- */
+
+.picks .head,
+.picks .run ol {
+  display: grid;
+  grid-template-columns: 1.389fr 1.333fr 1.333fr;
+  gap: 10px;
+}
+.picks .head {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+main .picks .head li {
+  margin: 0;
+  color: inherit;
+}
+.picks .shot {
+  position: relative;
+}
+.picks .shot img {
+  border-radius: 10px;
+}
+.picks .shot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.picks .zoom {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.picks .was {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 7 4;
+}
+.picks .slid {
+  stroke: #ff9a5c;
+  stroke-width: 3;
+  marker-end: url(#tip-slid);
+}
+svg .tip-slid {
+  fill: #ff9a5c;
 }
 
 /* ---------- References and the way on ---------- */
@@ -640,8 +1042,17 @@ svg .tip.dark {
   .diagram > svg.states {
     max-width: none;
   }
-  .pair-images {
+  main > .pair-mixed {
     grid-template-columns: minmax(0, 1fr);
+  }
+  svg.rig text {
+    font-size: 17px;
+  }
+  svg.rig text.note {
+    font-size: 14.5px;
+  }
+  svg.rig text.kicker {
+    font-size: 12px;
   }
   main > .side,
   main > .side.flip {
@@ -658,16 +1069,57 @@ svg .tip.dark {
     grid-template-columns: minmax(0, 1fr);
   }
   body {
-    padding-top: 76px;
+    padding-top: 96px;
   }
-  .back {
-    top: 28px;
-    left: 20px;
+  .site {
+    height: 52px;
+    padding-inline: 20px;
+    font-size: 0.875rem;
+  }
+  .site nav {
+    gap: 16px;
+  }
+  .reach-pair,
+  .holder-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reach-pair h4 {
+    padding-left: 0;
+    text-align: center;
+  }
+  .diagram > .wide-svg {
+    display: none;
+  }
+  .diagram > .narrow-svg {
+    display: block;
+  }
+  svg.chart text {
+    font-size: 15px;
+  }
+  svg.reach text.tick {
+    font-size: 16px;
+  }
+  svg.holder text {
+    font-size: 25px;
+  }
+  .picks .head {
+    display: none;
+  }
+  .picks .run ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picks .run li:first-child {
+    grid-column: 1 / -1;
+  }
+  .quads .q {
+    font-size: 0.6875rem;
+    padding: 2px 7px;
   }
 }
 
 @media print {
-  .back,
+  .site,
+  .toc,
   .more {
     display: none;
   }

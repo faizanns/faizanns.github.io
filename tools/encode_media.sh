@@ -32,6 +32,17 @@ poster() { "$FFMPEG" -v error -y -ss "$2" -i "$1" -frames:v 1 -q:v 3 "${1%.mp4}.
   -vf "crop=1280:656:0:64,fps=30,scale='min(1280,iw)':-2:flags=lanczos" "${X264[@]}" \
   -bsf:v h264_metadata=colour_primaries=1:transfer_characteristics=13:matrix_coefficients=1 "$OUT/rocky.mp4"
 poster "$OUT/rocky.mp4" 4.9
+# More Rocky clips, for the row that scrolls sideways under the project: none of them uses LAFAN1. 640 px wide, the
+# caption banner cropped off, at most 10 s (the walk-up: its last 10 s, which end with the catch).
+for clip in "isaac_sonic-planner-walkup-student__1x_current-best_catch 3.7 10 rocky-walkup 8.3" \
+  "isaac_sonic-dagger-student__1x_grasp 0 9.6 rocky-grasp 8" \
+  "isaac_unitree-walk-scripted-pursuit__v2-chase-follow-cam 0 10 rocky-chase 6" \
+  "isaac_follow-brain-touch_v21__open-field-bend-learned-duck-v8-1.5 0 10 rocky-follow 6"; do
+  set -- $clip
+  "$FFMPEG" -v error -y -ss "$2" -t "$3" -i "$ROCKY/docs/assets/videos/$1.mp4" \
+    -vf "crop=1280:656:0:64,fps=30,scale=640:-2:flags=lanczos" "${X264[@]}" -crf 27 "$OUT/$4.mp4"
+  poster "$OUT/$4.mp4" "$5"
+done
 
 # Thesis: RLinf eval videos (2x2 grid of 4 envs, start state 0, two episodes per slot of 240 frames).
 # Second half (frame 242 on) = tasks 4-7. SFT left, RL right, 8 px white gap.
@@ -68,19 +79,37 @@ poster "$OUT/pickplace-hand.mp4" 9
   -i "$PICKPLACE/media/videos/portfolio/sim_pick_place_front_spot_3quarter_view_mpc_fixed_2026-12-21.mp4" \
   -vf "setpts=(PTS-STARTPTS)/4,fps=30,scale=1280:-2:flags=lanczos" "${X264[@]}" "$OUT/pickplace-balance.mp4"
 poster "$OUT/pickplace-balance.mp4" 14
+# Figure 10: the same pick at four spots, side views with the MPC's markers, at 4x, in a 2x2 grid of 640 x 360 (cropped
+# to the robot and the table). The shorter runs hold their last frame until the longest ends.
+P="$PICKPLACE/media/videos/portfolio/sim_pick_place"
+Q="crop=1520:855:400:0,setpts=(PTS-STARTPTS)/4,fps=30,scale=640:360:flags=lanczos,tpad=stop_mode=clone:stop_duration=30"
+"$FFMPEG" -v error -y -i "${P}_front_spot_mpc_fixed_2026-12-15.mp4" -i "${P}_spot_B_mpc_fixed_2026-12-15.mp4" \
+  -i "${P}_mid_right_yaw30_mpc_fixed_2026-12-15.mp4" -i "${P}_near_yaw60_mpc_fixed_2026-12-15.mp4" \
+  -filter_complex "[0:v]$Q[a];[1:v]$Q[b];[2:v]$Q[c];[3:v]$Q[d];\
+[a][b][c][d]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0[v]" \
+  -map "[v]" -t 23.5 "${X264[@]}" -crf 26 "$OUT/pickplace-spots.mp4"
+poster "$OUT/pickplace-spots.mp4" 9
+# Figure 13: the bench recording of the tray with two tags, 21-51 s, while the owner's hands move it, at 2x.
+TRAY="$PICKPLACE/analysis/perception/results/gt_validation/recording/ground_truth_rgb.avi"
+"$FFMPEG" -v error -y -ss 21 -t 30 -i "$TRAY" \
+  -vf "crop=480:360:120:56,setpts=(PTS-STARTPTS)/2,fps=30" "${X264[@]}" -crf 24 "$OUT/pickplace-tray.mp4"
+poster "$OUT/pickplace-tray.mp4" 0
 # The teleoperation row (GEAR-SONIC), 68-77.5 s, cropped to the operator and the robot.
 "$FFMPEG" -v error -y -ss 68 -t 9.5 -i "$LAB/Whole_Body_Teleop_Demo_1.MOV" \
   -vf "$HDR,crop=1280:720:520:340,fps=30" "${X264[@]}" "$OUT/teleop.mp4"
 poster "$OUT/teleop.mp4" 0.2
-# Figures 2 and 10: photos, turned upright, resized, saved without metadata (the originals carry GPS); needs pillow-heif.
-# Figures 13 and 14: head camera images from experiment 07, cropped below their debug time labels.
+# Figures 2 and 11: photos, turned upright, resized, saved without metadata (the originals carry GPS); needs
+# pillow-heif.
+# Figures 14 and 15: head camera images from experiment 07, cropped below their debug time labels.
 # Figures 7 and 8: simulation images from experiments 05 and 06 (on the same branch).
+# Figures 4, 9 and the drawing in 8 are SVG in the page, drawn from the project's data by tools/figures.py.
 EXP=$(mktemp -d)
 B=origin/faizan/real-pick-session:analysis/experiments
 for f in hand_model_vs_seen_tilt_fast3 shift1_close tilt_fast3_close; do
   git -C "$PICKPLACE" show "$B/07_hand_camera_offset/images/$f.jpg" > "$EXP/$f.jpg"
 done
-for f in 05_balance_policy/c3_naive_grasp_fails 05_balance_policy/c3_pick_stiff_waist 06_sim2real_pick/holder_spheres_contact; do
+for f in 05_balance_policy/c3_naive_grasp_fails 05_balance_policy/c3_pick_stiff_waist \
+  06_sim2real_pick/arms_up_mpc_contact_side; do
   git -C "$PICKPLACE" show "$B/$f.jpg" > "$EXP/${f#*/}.jpg"
 done
 python3 -I - "$LAB" "$EXP" "$OUT" <<'EOF'
@@ -115,18 +144,22 @@ for n, (c, r) in enumerate(((1, 0), (0, 1), (2, 1)), 1):
     x, y = c * 640, r * 360
     im.crop((x, y + 30, x + 640, y + 360)).resize((384, 198), Image.LANCZOS).save(f'{out}/pickplace-lean-b{n}.jpg',
                                                                                    quality=84, **kw)
-# Figure 8: two panels of the holder plot, without their titles and notes.
-im = Image.open(f'{exp}/holder_spheres_contact.jpg').convert('RGB')
-im.crop((100, 140, 545, 600)).save(f'{out}/pickplace-holder-spheres.jpg', quality=86, **kw)
-im.crop((60, 770, 660, 1250)).save(f'{out}/pickplace-holder-contact.jpg', quality=86, **kw)
-# Strips of 4 x 2 tiles, 400 px wide, each with a time label at its top left. Before: -7.1, -0.5, +1.0, +3.0 s.
-# After: -7.0, -0.4, +1.2, +6.3 s.
-for key, name, th, tiles in (('a', 'tilt_fast3_close', 337, (0, 1, 3, 7)), ('b', 'shift1_close', 325, (0, 1, 2, 7))):
+# Figure 8: frame 5 of 12 (tiles of 400 x 225) of the arms going up, where the holder hits the table's edge,
+# enlarged 2x.
+im = Image.open(f'{exp}/arms_up_mpc_contact_side.jpg').convert('RGB')
+im.crop((490, 237, 770, 395)).resize((560, 316), Image.LANCZOS).save(f'{out}/pickplace-holder-contact.jpg', quality=84,
+                                                                     **kw)
+# Figure 15: strips of 4 x 2 tiles, 400 px wide, each with a time label at its top left. Per row, the whole tile before
+# the approach (-7.1 s, -7.0 s), then the same area enlarged 1.5x just before the close (-0.5 s, -0.4 s) and after it
+# (+3.0 s, +6.3 s). The page draws the dashed boxes over them.
+for key, name, th, tiles in (('a', 'tilt_fast3_close', 337, (0, 1, 7)), ('b', 'shift1_close', 325, (0, 1, 7))):
     im = Image.open(f'{exp}/{name}.jpg').convert('RGB')
     for n, t in enumerate(tiles, 1):
         x, y = (t % 4) * 400, (t // 4) * th
-        im.crop((x, y + 34, x + 400, y + 322)).save(f'{out}/pickplace-real-{key}{n}.jpg', quality=84, optimize=True,
-                                                   progressive=True)
+        tile = im.crop((x, y + 34, x + 400, y + 322))
+        if n > 1:
+            tile = tile.crop((80, 78, 360, 288)).resize((420, 315), Image.LANCZOS)
+        tile.save(f'{out}/pickplace-real-{key}{n}.jpg', quality=86 if n > 1 else 84, **kw)
 im = Image.open(f'{exp}/hand_model_vs_seen_tilt_fast3.jpg').convert('RGB')
 im.crop((40, 60, 940, 780)).save(f'{out}/pickplace-model-vs-seen.jpg', quality=84, optimize=True, progressive=True)
 EOF

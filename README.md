@@ -39,6 +39,7 @@ index.html, style.css    the portfolio page
 404.html                 for addresses that do not exist
 projects/, project.css   one page per project, in the form of a paper's project page; they also load style.css
 js/videos.js             plays and pauses the clips, on every page
+js/toc.js                marks the current section in a project page's list of sections
 js/                      everything else belongs to the game; 3d.js starts it
 robot/g1.bin             the G1 with Dex3-1 hands, 460 KB; written by tools/build_robot.mjs
 fonts/                   Hubot Sans and Mona Sans
@@ -72,6 +73,13 @@ folder of the owner's lab photos and videos):
 ```bash
 FFMPEG=ffmpeg ROCKY=~/dev/rocky-chicken-rl THESIS=~/dev/thesis PICKPLACE=~/dev/siemens_work/g1-pickplace \
   LAB=path/to/vidoes_and_images_siemens tools/encode_media.sh
+```
+
+The data figures of the pick-and-place page (SVG in the page; needs numpy, Pillow, PyYAML and git-lfs, and the
+project repos):
+
+```bash
+DEX3=~/dev/siemens_work/dex3-grasp-sense PICKPLACE=~/dev/siemens_work/g1-pickplace python3 tools/figures.py
 ```
 
 ## Publishing
